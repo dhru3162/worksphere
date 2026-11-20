@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma/prisma.service.js';
+import { AppLoggerService } from '../../common/services/app-logger.service.js';
 
 export interface TaskSearchResult {
   id: string;
@@ -20,12 +21,16 @@ export interface SearchTasksResponse {
 
 @Injectable()
 export class SearchService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly logger: AppLoggerService,
+  ) {}
 
   async searchTasks(
     query: string,
     limit: number,
   ): Promise<SearchTasksResponse> {
+    this.logger.log(`Searching tasks with query: ${query}`, SearchService.name);
     const tasks = await this.prisma.$queryRaw<TaskSearchResult[]>`
       SELECT
         id,
@@ -51,6 +56,7 @@ export class SearchService {
       ORDER BY rank DESC, "createdAt" DESC, id DESC
       LIMIT ${limit};
     `;
+    this.logger.log(`Found ${tasks.length} matching tasks`, SearchService.name);
 
     return {
       query,
