@@ -1,0 +1,40 @@
+docs/WORKSPHERE_STEP_GUIDE.md
+  h_5bef78a22fa1fe 1-1174
+.agents/skills/auth-session-management/SKILL.md
+  h_5bef78a22fa1fe 1-350
+.agents/skills/auth-session-management/references/jwt-passport.md
+  h_5bef78a22fa1fe 1-114
+.agents/skills/auth-session-management/references/security-cookies.md
+  h_5bef78a22fa1fe 1-54
+.agents/skills/auth-session-management/references/session-schema.md
+  h_5bef78a22fa1fe 1-145
+apps/api/.agents/skills/auth-session-management/SKILL.md
+  h_5bef78a22fa1fe 1-350
+apps/api/.agents/skills/auth-session-management/references/jwt-passport.md
+  h_5bef78a22fa1fe 1-114
+apps/api/.agents/skills/auth-session-management/references/security-cookies.md
+  h_5bef78a22fa1fe 1-54
+apps/api/.agents/skills/auth-session-management/references/session-schema.md
+  h_5bef78a22fa1fe 1-145
+apps/api/.claude/skills/auth-session-management/SKILL.md
+  h_5bef78a22fa1fe 1-350
+apps/api/.claude/skills/auth-session-management/references/jwt-passport.md
+  h_5bef78a22fa1fe 1-114
+apps/api/.claude/skills/auth-session-management/references/security-cookies.md
+  h_5bef78a22fa1fe 1-54
+apps/api/.claude/skills/auth-session-management/references/session-schema.md
+  h_5bef78a22fa1fe 1-145
+docs/AUTHENTICATION_ARCHITECTURE.md
+  h_5bef78a22fa1fe 1-342
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3b689a9cc62224ec0221b60dedf9ad503f76f61c",
+  "prompts": {},
+  "humans": {
+    "h_5bef78a22fa1fe": {
+      "author": "Dhru Viramgama <dhru@linearloop.io>"
+    }
+  }
+}
