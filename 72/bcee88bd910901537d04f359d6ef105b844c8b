@@ -1,0 +1,23 @@
+apps/api/src/modules/search/search.service.ts
+  h_5bef78a22fa1fe 4,15-20,27-28
+  h_5bef78a22fa1fe 25-26
+apps/api/src/modules/search/search.controller.ts
+  h_5bef78a22fa1fe 3,11-12
+  h_5bef78a22fa1fe 10
+README.md
+  h_5bef78a22fa1fe 1-21,23-58,61,63-66,68,70,72,74-77,79,81,83-87,89,91,93,95-96,99-103,105,107,109,111-116,119,121,123,125-127,130,132-133,136,138,140,142-143,146-148,150,152,154,156-162,164,166,168-170,172-173,175-176,179,181,183-185,187,189,191-195,197,199,201
+  h_5bef78a22fa1fe 22,137
+apps/api/tsconfig.build.tsbuildinfo
+  h_5bef78a22fa1fe 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "72bcee88bd910901537d04f359d6ef105b844c8b",
+  "prompts": {},
+  "humans": {
+    "h_5bef78a22fa1fe": {
+      "author": "Dhru Viramgama <dhru@linearloop.io>"
+    }
+  }
+}
