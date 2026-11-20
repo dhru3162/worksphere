@@ -1,0 +1,506 @@
+apps/api/src/database/redis/redis.service.ts
+  h_5bef78a22fa1fe 1-68
+apps/api/src/database/mongodb/schemas/activity-log.schema.ts
+  h_5bef78a22fa1fe 1-59
+apps/api/src/main.ts
+  h_5bef78a22fa1fe 1-16
+apps/api/src/database/mongodb/mongodb.module.ts
+  h_5bef78a22fa1fe 1-28,30-32,34-36,38-40,42-64
+  h_5bef78a22fa1fe 29,33,37,41
+docs/PROJECT_OVERVIEW.md
+  h_5bef78a22fa1fe 1-513
+apps/api/src/database/prisma/prisma.service.ts
+  h_5bef78a22fa1fe 1-37
+apps/api/prisma/schema.prisma
+  h_5bef78a22fa1fe 1-171
+apps/api/src/database/prisma/prisma.module.ts
+  h_5bef78a22fa1fe 1-9
+apps/api/src/app.module.ts
+  h_5bef78a22fa1fe 1-7,9-18,20-24
+  h_5bef78a22fa1fe 8,19
+apps/api/src/modules/search/search.module.ts
+  h_5bef78a22fa1fe 1-9
+.gitignore
+  h_5bef78a22fa1fe 1-40
+apps/api/src/database/mongodb/schemas/chat-message.schema.ts
+  h_5bef78a22fa1fe 1-60
+apps/api/src/database/redis/redis.module.ts
+  h_5bef78a22fa1fe 1-9
+apps/api/AGENTS.md
+  h_5bef78a22fa1fe 1-178
+docker/docker-compose.yml
+  h_5bef78a22fa1fe 1-42
+apps/api/README.md
+  h_5bef78a22fa1fe 1-99
+apps/api/src/database/mongodb/schemas/notification.schema.ts
+  h_5bef78a22fa1fe 1-53
+apps/api/.gitignore
+  h_5bef78a22fa1fe 1-6
+apps/api/src/modules/search/dto/search-query.dto.ts
+  h_5bef78a22fa1fe 1-24
+apps/api/src/modules/search/search.service.ts
+  h_5bef78a22fa1fe 1-52
+apps/api/src/modules/search/search.controller.ts
+  h_5bef78a22fa1fe 1-13
+AGENTS.md
+  h_5bef78a22fa1fe 1-156
+README.md
+  h_5bef78a22fa1fe 1-160
+apps/api/.agents/skills/prisma-cli/SKILL.md
+  h_5bef78a22fa1fe 1-267
+apps/api/.agents/skills/prisma-cli/references/agent-safety.md
+  h_5bef78a22fa1fe 1-27
+apps/api/.agents/skills/prisma-cli/references/complete.md
+  h_5bef78a22fa1fe 1-22
+apps/api/.agents/skills/prisma-cli/references/db-execute.md
+  h_5bef78a22fa1fe 1-78
+apps/api/.agents/skills/prisma-cli/references/db-pull.md
+  h_5bef78a22fa1fe 1-185
+apps/api/.agents/skills/prisma-cli/references/db-push.md
+  h_5bef78a22fa1fe 1-150
+apps/api/.agents/skills/prisma-cli/references/db-seed.md
+  h_5bef78a22fa1fe 1-188
+apps/api/.agents/skills/prisma-cli/references/debug.md
+  h_5bef78a22fa1fe 1-46
+apps/api/.agents/skills/prisma-cli/references/dev.md
+  h_5bef78a22fa1fe 1-157
+apps/api/.agents/skills/prisma-cli/references/format.md
+  h_5bef78a22fa1fe 1-48
+apps/api/.agents/skills/prisma-cli/references/generate.md
+  h_5bef78a22fa1fe 1-173
+apps/api/.agents/skills/prisma-cli/references/init.md
+  h_5bef78a22fa1fe 1-139
+apps/api/.agents/skills/prisma-cli/references/mcp.md
+  h_5bef78a22fa1fe 1-39
+apps/api/.agents/skills/prisma-cli/references/migrate-deploy.md
+  h_5bef78a22fa1fe 1-127
+apps/api/.agents/skills/prisma-cli/references/migrate-dev.md
+  h_5bef78a22fa1fe 1-145
+apps/api/.agents/skills/prisma-cli/references/migrate-diff.md
+  h_5bef78a22fa1fe 1-89
+apps/api/.agents/skills/prisma-cli/references/migrate-reset.md
+  h_5bef78a22fa1fe 1-80
+apps/api/.agents/skills/prisma-cli/references/migrate-resolve.md
+  h_5bef78a22fa1fe 1-57
+apps/api/.agents/skills/prisma-cli/references/migrate-status.md
+  h_5bef78a22fa1fe 1-65
+apps/api/.agents/skills/prisma-cli/references/studio.md
+  h_5bef78a22fa1fe 1-137
+apps/api/.agents/skills/prisma-cli/references/validate.md
+  h_5bef78a22fa1fe 1-53
+apps/api/.agents/skills/prisma-client-api/SKILL.md
+  h_5bef78a22fa1fe 1-216
+apps/api/.agents/skills/prisma-client-api/references/client-methods.md
+  h_5bef78a22fa1fe 1-223
+apps/api/.agents/skills/prisma-client-api/references/constructor.md
+  h_5bef78a22fa1fe 1-221
+apps/api/.agents/skills/prisma-client-api/references/filters.md
+  h_5bef78a22fa1fe 1-256
+apps/api/.agents/skills/prisma-client-api/references/model-queries.md
+  h_5bef78a22fa1fe 1-281
+apps/api/.agents/skills/prisma-client-api/references/query-options.md
+  h_5bef78a22fa1fe 1-276
+apps/api/.agents/skills/prisma-client-api/references/raw-queries.md
+  h_5bef78a22fa1fe 1-198
+apps/api/.agents/skills/prisma-client-api/references/relations.md
+  h_5bef78a22fa1fe 1-308
+apps/api/.agents/skills/prisma-client-api/references/transactions.md
+  h_5bef78a22fa1fe 1-184
+apps/api/.agents/skills/prisma-compute/SKILL.md
+  h_5bef78a22fa1fe 1-175
+apps/api/.agents/skills/prisma-compute/references/app-composer-setup.md
+  h_5bef78a22fa1fe 1-189
+apps/api/.agents/skills/prisma-compute/references/app-framework-builds.md
+  h_5bef78a22fa1fe 1-75
+apps/api/.agents/skills/prisma-compute/references/automation-create-prisma.md
+  h_5bef78a22fa1fe 1-89
+apps/api/.agents/skills/prisma-compute/references/automation-rest-api.md
+  h_5bef78a22fa1fe 1-99
+apps/api/.agents/skills/prisma-compute/references/cli-command-map.md
+  h_5bef78a22fa1fe 1-137
+apps/api/.agents/skills/prisma-compute/references/debug-deploy-failures.md
+  h_5bef78a22fa1fe 1-121
+apps/api/.agents/skills/prisma-compute/references/deploy-cli-and-ci.md
+  h_5bef78a22fa1fe 1-138
+apps/api/.agents/skills/prisma-compute/references/deploy-existing-app.md
+  h_5bef78a22fa1fe 1-159
+apps/api/.agents/skills/prisma-compute/references/deploy-on-push.md
+  h_5bef78a22fa1fe 1-101
+apps/api/.agents/skills/prisma-compute/references/ops-services-and-config.md
+  h_5bef78a22fa1fe 1-148
+apps/api/.agents/skills/prisma-compute/references/runtime-requirements.md
+  h_5bef78a22fa1fe 1-101
+apps/api/.agents/skills/prisma-database-setup/SKILL.md
+  h_5bef78a22fa1fe 1-14
+apps/api/.agents/skills/prisma-driver-adapter-implementation/SKILL.md
+  h_5bef78a22fa1fe 1-270
+apps/api/.agents/skills/prisma-mongodb-upgrade/SKILL.md
+  h_5bef78a22fa1fe 1-97
+apps/api/.agents/skills/prisma-mongodb-upgrade/references/client-api-mapping.md
+  h_5bef78a22fa1fe 1-75
+apps/api/.agents/skills/prisma-mongodb-upgrade/references/decision-stay-or-migrate.md
+  h_5bef78a22fa1fe 1-86
+apps/api/.agents/skills/prisma-mongodb-upgrade/references/migrations-mapping.md
+  h_5bef78a22fa1fe 1-83
+apps/api/.agents/skills/prisma-mongodb-upgrade/references/schema-contract-mapping.md
+  h_5bef78a22fa1fe 1-65
+apps/api/.agents/skills/prisma-mongodb-upgrade/references/verify-cutover-checklist.md
+  h_5bef78a22fa1fe 1-60
+apps/api/.agents/skills/prisma-orm-setup/SKILL.md
+  h_5bef78a22fa1fe 1-82
+apps/api/.agents/skills/prisma-orm-setup/references/v6-mongodb.md
+  h_5bef78a22fa1fe 1-102
+apps/api/.agents/skills/prisma-orm-setup/references/v7-client-setup.md
+  h_5bef78a22fa1fe 1-50
+apps/api/.agents/skills/prisma-orm-setup/references/v7-cockroachdb.md
+  h_5bef78a22fa1fe 1-94
+apps/api/.agents/skills/prisma-orm-setup/references/v7-mysql.md
+  h_5bef78a22fa1fe 1-132
+apps/api/.agents/skills/prisma-orm-setup/references/v7-postgresql.md
+  h_5bef78a22fa1fe 1-97
+apps/api/.agents/skills/prisma-orm-setup/references/v7-prisma-postgres.md
+  h_5bef78a22fa1fe 1-32
+apps/api/.agents/skills/prisma-orm-setup/references/v7-sqlite.md
+  h_5bef78a22fa1fe 1-114
+apps/api/.agents/skills/prisma-orm-setup/references/v7-sqlserver.md
+  h_5bef78a22fa1fe 1-101
+apps/api/.agents/skills/prisma-postgres-setup/SKILL.md
+  h_5bef78a22fa1fe 1-47
+apps/api/.agents/skills/prisma-postgres-setup/references/operations.md
+  h_5bef78a22fa1fe 1-20
+apps/api/.agents/skills/prisma-postgres-setup/references/provisioning.md
+  h_5bef78a22fa1fe 1-43
+apps/api/.agents/skills/prisma-postgres-setup/references/vercel-marketplace.md
+  h_5bef78a22fa1fe 1-86
+apps/api/.agents/skills/prisma-postgres-upgrade/SKILL.md
+  h_5bef78a22fa1fe 1-116
+apps/api/.agents/skills/prisma-postgres-upgrade/references/adopt-schema-and-migrations.md
+  h_5bef78a22fa1fe 1-79
+apps/api/.agents/skills/prisma-postgres-upgrade/references/client-api-mapping.md
+  h_5bef78a22fa1fe 1-90
+apps/api/.agents/skills/prisma-postgres-upgrade/references/verify-upgrade-checklist.md
+  h_5bef78a22fa1fe 1-61
+apps/api/.agents/skills/prisma-postgres/SKILL.md
+  h_5bef78a22fa1fe 1-14
+apps/api/.agents/skills/prisma-upgrade-v7/SKILL.md
+  h_5bef78a22fa1fe 1-259
+apps/api/.agents/skills/prisma-upgrade-v7/references/accelerate-users.md
+  h_5bef78a22fa1fe 1-151
+apps/api/.agents/skills/prisma-upgrade-v7/references/driver-adapters.md
+  h_5bef78a22fa1fe 1-267
+apps/api/.agents/skills/prisma-upgrade-v7/references/env-variables.md
+  h_5bef78a22fa1fe 1-161
+apps/api/.agents/skills/prisma-upgrade-v7/references/esm-support.md
+  h_5bef78a22fa1fe 1-128
+apps/api/.agents/skills/prisma-upgrade-v7/references/prisma-config.md
+  h_5bef78a22fa1fe 1-203
+apps/api/.agents/skills/prisma-upgrade-v7/references/removed-features.md
+  h_5bef78a22fa1fe 1-230
+apps/api/.agents/skills/prisma-upgrade-v7/references/schema-changes.md
+  h_5bef78a22fa1fe 1-164
+apps/api/.claude/skills/prisma-cli/SKILL.md
+  h_5bef78a22fa1fe 1-267
+apps/api/.claude/skills/prisma-cli/references/agent-safety.md
+  h_5bef78a22fa1fe 1-27
+apps/api/.claude/skills/prisma-cli/references/complete.md
+  h_5bef78a22fa1fe 1-22
+apps/api/.claude/skills/prisma-cli/references/db-execute.md
+  h_5bef78a22fa1fe 1-78
+apps/api/.claude/skills/prisma-cli/references/db-pull.md
+  h_5bef78a22fa1fe 1-185
+apps/api/.claude/skills/prisma-cli/references/db-push.md
+  h_5bef78a22fa1fe 1-150
+apps/api/.claude/skills/prisma-cli/references/db-seed.md
+  h_5bef78a22fa1fe 1-188
+apps/api/.claude/skills/prisma-cli/references/debug.md
+  h_5bef78a22fa1fe 1-46
+apps/api/.claude/skills/prisma-cli/references/dev.md
+  h_5bef78a22fa1fe 1-157
+apps/api/.claude/skills/prisma-cli/references/format.md
+  h_5bef78a22fa1fe 1-48
+apps/api/.claude/skills/prisma-cli/references/generate.md
+  h_5bef78a22fa1fe 1-173
+apps/api/.claude/skills/prisma-cli/references/init.md
+  h_5bef78a22fa1fe 1-139
+apps/api/.claude/skills/prisma-cli/references/mcp.md
+  h_5bef78a22fa1fe 1-39
+apps/api/.claude/skills/prisma-cli/references/migrate-deploy.md
+  h_5bef78a22fa1fe 1-127
+apps/api/.claude/skills/prisma-cli/references/migrate-dev.md
+  h_5bef78a22fa1fe 1-145
+apps/api/.claude/skills/prisma-cli/references/migrate-diff.md
+  h_5bef78a22fa1fe 1-89
+apps/api/.claude/skills/prisma-cli/references/migrate-reset.md
+  h_5bef78a22fa1fe 1-80
+apps/api/.claude/skills/prisma-cli/references/migrate-resolve.md
+  h_5bef78a22fa1fe 1-57
+apps/api/.claude/skills/prisma-cli/references/migrate-status.md
+  h_5bef78a22fa1fe 1-65
+apps/api/.claude/skills/prisma-cli/references/studio.md
+  h_5bef78a22fa1fe 1-137
+apps/api/.claude/skills/prisma-cli/references/validate.md
+  h_5bef78a22fa1fe 1-53
+apps/api/.claude/skills/prisma-client-api/SKILL.md
+  h_5bef78a22fa1fe 1-216
+apps/api/.claude/skills/prisma-client-api/references/client-methods.md
+  h_5bef78a22fa1fe 1-223
+apps/api/.claude/skills/prisma-client-api/references/constructor.md
+  h_5bef78a22fa1fe 1-221
+apps/api/.claude/skills/prisma-client-api/references/filters.md
+  h_5bef78a22fa1fe 1-256
+apps/api/.claude/skills/prisma-client-api/references/model-queries.md
+  h_5bef78a22fa1fe 1-281
+apps/api/.claude/skills/prisma-client-api/references/query-options.md
+  h_5bef78a22fa1fe 1-276
+apps/api/.claude/skills/prisma-client-api/references/raw-queries.md
+  h_5bef78a22fa1fe 1-198
+apps/api/.claude/skills/prisma-client-api/references/relations.md
+  h_5bef78a22fa1fe 1-308
+apps/api/.claude/skills/prisma-client-api/references/transactions.md
+  h_5bef78a22fa1fe 1-184
+apps/api/.claude/skills/prisma-compute/SKILL.md
+  h_5bef78a22fa1fe 1-175
+apps/api/.claude/skills/prisma-compute/references/app-composer-setup.md
+  h_5bef78a22fa1fe 1-189
+apps/api/.claude/skills/prisma-compute/references/app-framework-builds.md
+  h_5bef78a22fa1fe 1-75
+apps/api/.claude/skills/prisma-compute/references/automation-create-prisma.md
+  h_5bef78a22fa1fe 1-89
+apps/api/.claude/skills/prisma-compute/references/automation-rest-api.md
+  h_5bef78a22fa1fe 1-99
+apps/api/.claude/skills/prisma-compute/references/cli-command-map.md
+  h_5bef78a22fa1fe 1-137
+apps/api/.claude/skills/prisma-compute/references/debug-deploy-failures.md
+  h_5bef78a22fa1fe 1-121
+apps/api/.claude/skills/prisma-compute/references/deploy-cli-and-ci.md
+  h_5bef78a22fa1fe 1-138
+apps/api/.claude/skills/prisma-compute/references/deploy-existing-app.md
+  h_5bef78a22fa1fe 1-159
+apps/api/.claude/skills/prisma-compute/references/deploy-on-push.md
+  h_5bef78a22fa1fe 1-101
+apps/api/.claude/skills/prisma-compute/references/ops-services-and-config.md
+  h_5bef78a22fa1fe 1-148
+apps/api/.claude/skills/prisma-compute/references/runtime-requirements.md
+  h_5bef78a22fa1fe 1-101
+apps/api/.claude/skills/prisma-database-setup/SKILL.md
+  h_5bef78a22fa1fe 1-14
+apps/api/.claude/skills/prisma-driver-adapter-implementation/SKILL.md
+  h_5bef78a22fa1fe 1-270
+apps/api/.claude/skills/prisma-mongodb-upgrade/SKILL.md
+  h_5bef78a22fa1fe 1-97
+apps/api/.claude/skills/prisma-mongodb-upgrade/references/client-api-mapping.md
+  h_5bef78a22fa1fe 1-75
+apps/api/.claude/skills/prisma-mongodb-upgrade/references/decision-stay-or-migrate.md
+  h_5bef78a22fa1fe 1-86
+apps/api/.claude/skills/prisma-mongodb-upgrade/references/migrations-mapping.md
+  h_5bef78a22fa1fe 1-83
+apps/api/.claude/skills/prisma-mongodb-upgrade/references/schema-contract-mapping.md
+  h_5bef78a22fa1fe 1-65
+apps/api/.claude/skills/prisma-mongodb-upgrade/references/verify-cutover-checklist.md
+  h_5bef78a22fa1fe 1-60
+apps/api/.claude/skills/prisma-orm-setup/SKILL.md
+  h_5bef78a22fa1fe 1-82
+apps/api/.claude/skills/prisma-orm-setup/references/v6-mongodb.md
+  h_5bef78a22fa1fe 1-102
+apps/api/.claude/skills/prisma-orm-setup/references/v7-client-setup.md
+  h_5bef78a22fa1fe 1-50
+apps/api/.claude/skills/prisma-orm-setup/references/v7-cockroachdb.md
+  h_5bef78a22fa1fe 1-94
+apps/api/.claude/skills/prisma-orm-setup/references/v7-mysql.md
+  h_5bef78a22fa1fe 1-132
+apps/api/.claude/skills/prisma-orm-setup/references/v7-postgresql.md
+  h_5bef78a22fa1fe 1-97
+apps/api/.claude/skills/prisma-orm-setup/references/v7-prisma-postgres.md
+  h_5bef78a22fa1fe 1-32
+apps/api/.claude/skills/prisma-orm-setup/references/v7-sqlite.md
+  h_5bef78a22fa1fe 1-114
+apps/api/.claude/skills/prisma-orm-setup/references/v7-sqlserver.md
+  h_5bef78a22fa1fe 1-101
+apps/api/.claude/skills/prisma-postgres-setup/SKILL.md
+  h_5bef78a22fa1fe 1-47
+apps/api/.claude/skills/prisma-postgres-setup/references/operations.md
+  h_5bef78a22fa1fe 1-20
+apps/api/.claude/skills/prisma-postgres-setup/references/provisioning.md
+  h_5bef78a22fa1fe 1-43
+apps/api/.claude/skills/prisma-postgres-setup/references/vercel-marketplace.md
+  h_5bef78a22fa1fe 1-86
+apps/api/.claude/skills/prisma-postgres-upgrade/SKILL.md
+  h_5bef78a22fa1fe 1-116
+apps/api/.claude/skills/prisma-postgres-upgrade/references/adopt-schema-and-migrations.md
+  h_5bef78a22fa1fe 1-79
+apps/api/.claude/skills/prisma-postgres-upgrade/references/client-api-mapping.md
+  h_5bef78a22fa1fe 1-90
+apps/api/.claude/skills/prisma-postgres-upgrade/references/verify-upgrade-checklist.md
+  h_5bef78a22fa1fe 1-61
+apps/api/.claude/skills/prisma-postgres/SKILL.md
+  h_5bef78a22fa1fe 1-14
+apps/api/.claude/skills/prisma-upgrade-v7/SKILL.md
+  h_5bef78a22fa1fe 1-259
+apps/api/.claude/skills/prisma-upgrade-v7/references/accelerate-users.md
+  h_5bef78a22fa1fe 1-151
+apps/api/.claude/skills/prisma-upgrade-v7/references/driver-adapters.md
+  h_5bef78a22fa1fe 1-267
+apps/api/.claude/skills/prisma-upgrade-v7/references/env-variables.md
+  h_5bef78a22fa1fe 1-161
+apps/api/.claude/skills/prisma-upgrade-v7/references/esm-support.md
+  h_5bef78a22fa1fe 1-128
+apps/api/.claude/skills/prisma-upgrade-v7/references/prisma-config.md
+  h_5bef78a22fa1fe 1-203
+apps/api/.claude/skills/prisma-upgrade-v7/references/removed-features.md
+  h_5bef78a22fa1fe 1-230
+apps/api/.claude/skills/prisma-upgrade-v7/references/schema-changes.md
+  h_5bef78a22fa1fe 1-164
+apps/api/.gitattributes
+  h_5bef78a22fa1fe 1
+apps/api/.oxlintrc.json
+  h_5bef78a22fa1fe 1-10
+apps/api/.prettierrc
+  h_5bef78a22fa1fe 1-4
+apps/api/nest-cli.json
+  h_5bef78a22fa1fe 1-8
+apps/api/package.json
+  h_5bef78a22fa1fe 1-61
+apps/api/prisma7.config.ts
+  h_5bef78a22fa1fe 1-14
+apps/api/skills-lock.json
+  h_5bef78a22fa1fe 1-71
+apps/api/src/app.controller.spec.ts
+  h_5bef78a22fa1fe 1-22
+apps/api/src/app.controller.ts
+  h_5bef78a22fa1fe 1-12
+apps/api/src/app.service.ts
+  h_5bef78a22fa1fe 1-8
+apps/api/test/app.e2e-spec.ts
+  h_5bef78a22fa1fe 1-29
+apps/api/tsconfig.build.json
+  h_5bef78a22fa1fe 1-8
+apps/api/tsconfig.build.tsbuildinfo
+  h_5bef78a22fa1fe 1
+apps/api/tsconfig.json
+  h_5bef78a22fa1fe 1-26
+apps/api/vitest.config.e2e.ts
+  h_5bef78a22fa1fe 1-10
+apps/api/vitest.config.ts
+  h_5bef78a22fa1fe 1-12
+apps/docs/.gitignore
+  h_5bef78a22fa1fe 1-36
+apps/docs/README.md
+  h_5bef78a22fa1fe 1-36
+apps/docs/app/globals.css
+  h_5bef78a22fa1fe 1-50
+apps/docs/app/layout.tsx
+  h_5bef78a22fa1fe 1-31
+apps/docs/app/page.module.css
+  h_5bef78a22fa1fe 1-186
+apps/docs/app/page.tsx
+  h_5bef78a22fa1fe 1-102
+apps/docs/eslint.config.js
+  h_5bef78a22fa1fe 1-4
+apps/docs/next.config.js
+  h_5bef78a22fa1fe 1-4
+apps/docs/package.json
+  h_5bef78a22fa1fe 1-28
+apps/docs/public/file-text.svg
+  h_5bef78a22fa1fe 1-3
+apps/docs/public/globe.svg
+  h_5bef78a22fa1fe 1-10
+apps/docs/public/next.svg
+  h_5bef78a22fa1fe 1
+apps/docs/public/turborepo-dark.svg
+  h_5bef78a22fa1fe 1-19
+apps/docs/public/turborepo-light.svg
+  h_5bef78a22fa1fe 1-19
+apps/docs/public/vercel.svg
+  h_5bef78a22fa1fe 1-10
+apps/docs/public/window.svg
+  h_5bef78a22fa1fe 1-3
+apps/docs/tsconfig.json
+  h_5bef78a22fa1fe 1-19
+apps/web/.gitignore
+  h_5bef78a22fa1fe 1-36
+apps/web/AGENTS.md
+  h_5bef78a22fa1fe 1-117
+apps/web/README.md
+  h_5bef78a22fa1fe 1-36
+apps/web/app/globals.css
+  h_5bef78a22fa1fe 1-50
+apps/web/app/layout.tsx
+  h_5bef78a22fa1fe 1-31
+apps/web/app/page.module.css
+  h_5bef78a22fa1fe 1-186
+apps/web/app/page.tsx
+  h_5bef78a22fa1fe 1-102
+apps/web/eslint.config.js
+  h_5bef78a22fa1fe 1-4
+apps/web/next.config.js
+  h_5bef78a22fa1fe 1-4
+apps/web/package.json
+  h_5bef78a22fa1fe 1-28
+apps/web/public/file-text.svg
+  h_5bef78a22fa1fe 1-3
+apps/web/public/globe.svg
+  h_5bef78a22fa1fe 1-10
+apps/web/public/next.svg
+  h_5bef78a22fa1fe 1
+apps/web/public/turborepo-dark.svg
+  h_5bef78a22fa1fe 1-19
+apps/web/public/turborepo-light.svg
+  h_5bef78a22fa1fe 1-19
+apps/web/public/vercel.svg
+  h_5bef78a22fa1fe 1-10
+apps/web/public/window.svg
+  h_5bef78a22fa1fe 1-3
+apps/web/tsconfig.json
+  h_5bef78a22fa1fe 1-19
+package.json
+  h_5bef78a22fa1fe 1-20
+packages/eslint-config/README.md
+  h_5bef78a22fa1fe 1-3
+packages/eslint-config/base.js
+  h_5bef78a22fa1fe 1-40
+packages/eslint-config/next.js
+  h_5bef78a22fa1fe 1-39
+packages/eslint-config/package.json
+  h_5bef78a22fa1fe 1-24
+packages/eslint-config/react-internal.js
+  h_5bef78a22fa1fe 1-20
+packages/typescript-config/base.json
+  h_5bef78a22fa1fe 1-19
+packages/typescript-config/nextjs.json
+  h_5bef78a22fa1fe 1-12
+packages/typescript-config/package.json
+  h_5bef78a22fa1fe 1-9
+packages/typescript-config/react-library.json
+  h_5bef78a22fa1fe 1-7
+packages/ui/AGENTS.md
+  h_5bef78a22fa1fe 1-51
+packages/ui/eslint.config.mjs
+  h_5bef78a22fa1fe 1-4
+packages/ui/package.json
+  h_5bef78a22fa1fe 1-26
+packages/ui/src/button.tsx
+  h_5bef78a22fa1fe 1-20
+packages/ui/src/card.tsx
+  h_5bef78a22fa1fe 1-27
+packages/ui/src/code.tsx
+  h_5bef78a22fa1fe 1-11
+packages/ui/tsconfig.json
+  h_5bef78a22fa1fe 1-9
+pnpm-lock.yaml
+  h_5bef78a22fa1fe 1-7685
+pnpm-workspace.yaml
+  h_5bef78a22fa1fe 1-6
+turbo.json
+  h_5bef78a22fa1fe 1-21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "82c72e2c2a4035da8f7dde521971202a694b157b",
+  "prompts": {},
+  "humans": {
+    "h_5bef78a22fa1fe": {
+      "author": "Dhru Viramgama <dhru@linearloop.io>"
+    }
+  }
+}
