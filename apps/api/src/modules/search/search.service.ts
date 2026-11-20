@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma/prisma.service.js';
 
-interface TaskSearchResult {
+export interface TaskSearchResult {
   id: string;
   title: string;
   description: string | null;
@@ -12,11 +12,20 @@ interface TaskSearchResult {
   rank: number;
 }
 
+export interface SearchTasksResponse {
+  query: string;
+  total: number;
+  results: TaskSearchResult[];
+}
+
 @Injectable()
 export class SearchService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async searchTasks(query: string, limit: number) {
+  async searchTasks(
+    query: string,
+    limit: number,
+  ): Promise<SearchTasksResponse> {
     const tasks = await this.prisma.$queryRaw<TaskSearchResult[]>`
       SELECT
         id,
