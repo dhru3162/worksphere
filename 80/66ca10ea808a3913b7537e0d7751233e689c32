@@ -1,0 +1,22 @@
+.env.example
+  h_5bef78a22fa1fe 1-12
+apps/api/.env.example
+  h_5bef78a22fa1fe 1-38
+apps/api/.gitignore
+  h_5bef78a22fa1fe 2,4
+apps/web/.env.example
+  h_5bef78a22fa1fe 1-11
+apps/web/.gitignore
+  h_5bef78a22fa1fe 30
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8066ca10ea808a3913b7537e0d7751233e689c32",
+  "prompts": {},
+  "humans": {
+    "h_5bef78a22fa1fe": {
+      "author": "Dhru Viramgama <dhru@linearloop.io>"
+    }
+  }
+}
