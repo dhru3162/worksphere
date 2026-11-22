@@ -502,96 +502,87 @@ apps/api/src/common/
 └── common.module.ts
 ```
 
-### Completed common steps
-
 ### Completed Phase 16 steps
 
----
+  -------------------------------------------------------------------------
+  Step                    Work                      Status
+  ----------------------- ------------------------- -----------------------
+  16.1                    Create common folders:    DONE
+                          filters, interceptors,    
+                          interfaces, middleware    
+                          and utils                 
 
-Step Work Status
+  16.2                    Understand the NestJS     DONE
+                          request lifecycle         
 
----
+  16.3                    Define `ApiResponse<T>`   DONE
+                          interface                 
 
-16.1 Create common folders: DONE
-filters, interceptors,  
-interfaces, middleware  
-and utils
+  16.4                    Implement global          DONE
+                          `HttpExceptionFilter`     
 
-16.2 Understand the NestJS DONE
-request lifecycle
+  16.5                    Implement global          DONE
+                          `ResponseInterceptor`     
 
-16.3 Define `ApiResponse<T>` DONE
-interface
+  16.6                    Generate and return an    DONE
+                          `X-Request-ID` for each   
+                          request                   
 
-16.4 Implement global DONE
-`HttpExceptionFilter`
+  16.7                    Create reusable           DONE
+                          `AppLoggerService` and    
+                          use it in SearchService   
 
-16.5 Implement global DONE
-`ResponseInterceptor`
+  16.8                    Create                    DONE
+                          `RequestContextService`   
+                          with Node.js              
+                          `AsyncLocalStorage`       
 
-16.6 Generate and return an DONE
-`X-Request-ID` for each  
-request
+  16.9                    Connect the exception     DONE
+                          filter to request-aware   
+                          logging using dependency  
+                          injection                 
 
-16.7 Create reusable DONE
-`AppLoggerService` and  
-use it in SearchService
+  16.10                   Create                    DONE
+                          `@ResponseMessage()` and  
+                          read its metadata using   
+                          `Reflector`               
 
-16.8 Create DONE
-`RequestContextService`  
-with Node.js  
-`AsyncLocalStorage`
+  16.11                   Create                    DONE
+                          `AuthenticatedUser`       
+                          interface and             
+                          `@CurrentUser()`          
+                          decorator                 
 
-16.9 Connect the exception DONE
-filter to request-aware  
-logging using dependency  
-injection
+  16.12                   Create `@Public()`        DONE
+                          decorator using           
+                          `SetMetadata`             
 
-16.10 Create DONE
-`@ResponseMessage()` and  
-read its metadata using  
-`Reflector`
+  16.13                   Create reusable           DONE
+                          `@Roles(...)` and         
+                          `@Permissions(...)`       
+                          metadata decorators       
 
-16.11 Create DONE
-`AuthenticatedUser`  
-interface and  
-`@CurrentUser()`  
-decorator
+  16.14                   Add `requestId` to        DONE
+                          successful response       
+                          envelope and headers      
 
-16.12 Create `@Public()` DONE
-decorator using  
-`SetMetadata`
+  16.15                   Add Swagger response DTOs DONE
+                          (`ApiResponseDto<T>`,     
+                          `ApiErrorResponseDto`)    
 
-16.13 Create reusable DONE
-`@Roles(...)` and  
-`@Permissions(...)`  
-metadata decorators
+  16.16                   Create pure utility       DONE
+                          helpers (date, file,      
+                          string) in `common/utils` 
 
-16.14 Add `requestId` to DONE
-successful response  
-envelope and headers
-
-16.15 Add Swagger response DTOs DONE
-(`ApiResponseDto<T>`,  
-`ApiErrorResponseDto`)
-
-16.16 Create pure utility DONE
-helpers (date, file,  
-string) in `common/utils`
-
-16.17 Review common DONE
-infrastructure  
-integration and verify  
-compilation
--------------------------------------------------------------------------
-
-### Important implementation notes
+  16.17                   Review common             DONE
+                          infrastructure            
+                          integration and verify    
+                          compilation               
+  -------------------------------------------------------------------------
 
 ### Implementation notes & conventions established
 
 #### Standard successful response
-
-`ApiResponse<T>` currently defines:
 
 `ApiResponse<T>` wraps all controller results in:
 
@@ -607,10 +598,6 @@ export interface ApiResponse<T> {
 ```
 
 The response interceptor resolves custom messages set via `@ResponseMessage('...')` or falls back to `'Request successful'`.
-
-The response interceptor wraps controller results.
-`@ResponseMessage('...')` supplies an endpoint-specific message;
-otherwise the default is `Request successful`.
 
 #### Standard error response
 
@@ -629,273 +616,170 @@ otherwise the default is `Request successful`.
 }
 ```
 
-The global exception filter returns a consistent error structure with
-fields such as:
-
 #### Request ID and context-aware logging
 
 - `RequestIdMiddleware` assigns/forwards `X-Request-ID`.
 - `RequestContextService` manages execution context using Node.js `AsyncLocalStorage`.
 - `AppLoggerService` automatically prepends `[Request ID: <uuid>]` to logs.
+- The exception filter uses the shared logger and request context.
 
-- `success: false`
-- `statusCode`
-- `message`
-- `error`
-- `timestamp`
-- `path`
-- `requestId`
+#### Dependency injection registration
 
----
+The global exception filter and response interceptor are registered through NestJS application tokens (`APP_FILTER`, `APP_INTERCEPTOR`).
 
-Unexpected internal errors should return a generic message to clients.
-Detailed stack traces belong in server logs, not public responses.
+#### Current user decorator
+
+`@CurrentUser()` reads `request.user`. It does **not** authenticate the request by itself; a future authentication guard/strategy validates the JWT and populates `request.user`.
+
+------------------------------------------------------------------------
 
 ## 6. Current phase --- Phase 17: Authentication and Session Management (IN PROGRESS)
 
-#### Request ID and logging
-
 **Goal:** Establish user identity securely, support multi-device sessions with rotating refresh tokens, hash credentials with Argon2, and enforce global authentication guards.
-
-- `RequestIdMiddleware` generates a UUID and returns it in the
-  `X-Request-ID` response header.
-- `RequestContextService` uses `AsyncLocalStorage` to keep the current
-  request ID available through asynchronous work.
-- `AppLoggerService` adds the request ID to logs when a request
-  context exists.
-- The exception filter uses the shared logger and request context.
 
 > Comprehensive architecture specification: [`docs/AUTHENTICATION_ARCHITECTURE.md`](AUTHENTICATION_ARCHITECTURE.md)  
 > Operational skill guide: `.agents/skills/auth-session-management/SKILL.md`
 
-#### Dependency injection registration
-
 ### Phase 17 roadmap & progress
 
-The global exception filter and response interceptor are registered
-through NestJS application tokens:
--------------------------------------------------------------------------
+  -------------------------------------------------------------------------
+  Step                    Work                      Status
+  ----------------------- ------------------------- -----------------------
+  17.1                    Authentication            DONE
+                          architecture and          
+                          planning                  
 
-Step Work Status
+  17.2                    Authentication database   SCHEMA DEFINED
+                          schema (`AuthSession` in  
+                          Prisma)                   
 
----
+  17.3                    Install authentication    DONE
+                          dependencies (passport,   
+                          jwt, argon2, cookies)     
 
-17.1 Authentication DONE
-architecture and  
-planning
+  17.4                    Password hashing using    DONE
+                          Argon2 (PasswordService)  
 
-- `APP_FILTER`
-- `APP_INTERCEPTOR`
-  17.2 Authentication database PLANNED
-  schema (`AuthSession` in  
-  Prisma)
+  17.5                    User registration         DONE
+                          (RegisterDto, validation) 
 
-Do not also register duplicate instances manually in `main.ts` using
-`app.useGlobalFilters(new ...)` or `app.useGlobalInterceptors(new ...)`
-if the application-level providers already register them.
-17.3 Install authentication PLANNED
-dependencies (passport,  
-jwt, argon2, cookies)
+  17.6                    User login and            IN PROGRESS
+                          credential verification   
 
-#### Current user decorator
+  17.7                    JWT access-token          PLANNED
+                          generation (15m TTL)      
 
-17.4 Password hashing using PLANNED
-Argon2 (PasswordService)
+  17.8                    Refresh-token generation  PLANNED
+                          and hashed storage        
 
-`@CurrentUser()` reads `request.user`. It does **not** authenticate the
-request by itself. A future authentication guard/strategy must validate
-the JWT and populate `request.user`.
-17.5 User registration PLANNED
-(RegisterDto, validation)
+  17.9                    Refresh-token rotation    PLANNED
+                          and reuse detection       
 
----
+  17.10                   Multi-device session      PLANNED
+                          management endpoints      
 
-17.6 User login and PLANNED
-credential verification
+  17.11                   Logout and session        PLANNED
+                          revocation mechanisms     
 
-## 6. Remaining common infrastructure roadmap
+  17.12                   Forgot and reset password PLANNED
+                          token workflows           
 
-17.7 JWT access-token PLANNED
-generation (15m TTL)
+  17.13                   Passport JWT access       PLANNED
+                          strategy                  
 
-Continue these steps in order. Mark each DONE only after implementation
-and verification.
-17.8 Refresh-token generation PLANNED
-and hashed storage
+  17.14                   JWT authentication guard  PLANNED
 
-### Step 16.12 --- Create `@Public()` decorator
+  17.15                   Global authentication     PLANNED
+                          guard (`APP_GUARD`)       
 
-17.9 Refresh-token rotation PLANNED
-and reuse detection
+  17.16                   Integrate `@Public()` and PLANNED
+                          `@CurrentUser()` in auth  
 
-**Goal:** Mark routes that should not require authentication once a
-global JWT guard is introduced.
-17.10 Multi-device session PLANNED
-management endpoints
+  17.17                   Roles and permissions     PLANNED
+                          guards integration        
 
-**Why:** Login, registration, password-reset and selected public
-endpoints must remain accessible without a JWT.
-17.11 Logout and session PLANNED
-revocation mechanisms
-
-**Work:** 1. Create `common/decorators/public.decorator.ts`. 2. Define a
-metadata key such as `IS_PUBLIC_KEY`. 3. Export a `Public()` decorator
-using `SetMetadata`. 4. Do not add a global auth guard yet unless the
-authentication phase is ready. 5. Later, the global JWT guard will use
-`Reflector` to skip routes marked public.
-17.12 Forgot and reset password PLANNED
-token workflows
-
-**Verification:** Confirm the decorator compiles. Actual access-control
-behavior is verified when the global auth guard is implemented.
-17.13 Passport JWT access PLANNED
-strategy
-
-### Step 16.13 --- Create reusable role/permission metadata decorators
-
-17.14 JWT authentication guard PLANNED
-
-**Goal:** Prepare metadata helpers for authorization.
-17.15 Global authentication PLANNED
-guard (`APP_GUARD`)
-
-**Work:** 1. Define the roles/permissions metadata contract when the
-authorization model is designed. 2. Create decorators such as
-`@Roles(...)` or `@Permissions(...)`. 3. Use `SetMetadata` to store the
-declared requirements. 4. Later, implement guards that read this
-metadata and compare it with the authenticated user's memberships and
-permissions.
-17.16 Integrate `@Public()` and PLANNED
-`@CurrentUser()` in auth
-
-**Important:** Do not treat a role name sent by the client as trusted
-authorization data.
-17.17 Roles and permissions PLANNED
-guards integration
-
-### Step 16.14 --- Add request ID to successful response envelope
-
-17.18 Swagger authentication PLANNED
-documentation
--------------------------------------------------------------------------
-
-**Goal:** Make it easy for the frontend to report a request identifier
-even when an operation succeeds.
+  17.18                   Swagger authentication    PLANNED
+                          documentation             
+  -------------------------------------------------------------------------
 
 ### Detailed Step Breakdown
 
-**Work:** 1. Extend `ApiResponse<T>` with an optional or required
-`requestId` field, after deciding the contract. 2. Inject
-`RequestContextService` into the response interceptor. 3. Add the
-current request ID to the response body. 4. Keep the `X-Request-ID`
-response header as well. 5. Update Swagger response schemas/descriptions
-later.
-
 #### Step 17.1 --- Authentication architecture and planning (DONE)
-
 - **Goal:** Design the complete hybrid stateless/stateful authentication architecture.
 - **Completed Work:** Documented in `docs/AUTHENTICATION_ARCHITECTURE.md` and established the `auth-session-management` skill. Defined token lifetimes, Argon2 hashing parameters, multi-device session schema, and CSRF mitigation.
 
-### Step 16.15 --- Improve response messages and API documentation
-
-#### Step 17.2 --- Authentication database schema (`AuthSession`) (PLANNED)
-
+#### Step 17.2 --- Authentication database schema (`AuthSession`) (SCHEMA DEFINED / PENDING MIGRATION)
 - **Goal:** Add `AuthSession` model to `apps/api/prisma/schema.prisma` and establish a one-to-many relation with `User`.
-- **Planned Work:** Define `refreshTokenHash`, `expiresAt`, `revokedAt`, `replacedBySessionId`, `userAgent`, and `ipAddress`. Apply forward migration (`prisma migrate dev`).
+- **Status:** Schema definition added to `schema.prisma` with `refreshTokenHash` (`@unique`), `expiresAt`, `revokedAt`, `lastUsedAt`, `userAgent`, `ipAddress`, and compound indexes. Forward migration pending execution.
 
-**Goal:** Ensure documented response contracts match the real global
-response envelope.
-
-#### Step 17.3 --- Install authentication dependencies (PLANNED)
-
+#### Step 17.3 --- Install authentication dependencies (DONE)
 - **Goal:** Install required packages in `apps/api`.
-- **Planned Work:** Add `@nestjs/passport`, `@nestjs/jwt`, `passport`, `passport-jwt`, `argon2`, `cookie-parser`, and their `@types/`.
+- **Completed Work:** Added `@nestjs/passport`, `@nestjs/jwt`, `passport`, `passport-jwt`, `argon2`, and `cookie-parser`.
 
-**Work:** 1. Review how Swagger describes the interceptor-wrapped
-response. 2. Add reusable Swagger response DTOs or decorators where
-appropriate. 3. Document success and error response examples. 4.
-Document pagination response conventions when pagination is implemented. 5. Avoid duplicating inaccurate response schemas across endpoints.
-
-#### Step 17.4 --- Password hashing using Argon2 (PLANNED)
-
+#### Step 17.4 --- Password hashing using Argon2 (DONE)
 - **Goal:** Create an isolated `PasswordService` for memory-hard Argon2id hashing and verification.
+- **Completed Work:** Implemented `PasswordService` in `apps/api/src/common/services/password.service.ts` using `argon2.HashOptions` and `argon2.argon2id` (`memoryCost: 19456`, `timeCost: 2`, `parallelism: 1`). Provides `hashPassword()` and `verifyPassword()`.
 
-### Step 16.16 --- Common utility helpers
+#### Step 17.5 --- User registration (DONE)
+- **Goal:** Implement `POST /api/v1/auth/register` with input validation, duplicate email handling, Argon2 hashing, and safe user projection.
+- **Completed Work:**
+  1. **DTO Validation Rules (`RegisterDto`)**:
+     - `name`: string, trimmed, min 2, max 80 characters (`@IsString()`, `@MinLength(2)`, `@MaxLength(80)`).
+     - `email`: valid email, trimmed, normalized to lowercase, max 254 characters (`@IsEmail()`, `@MaxLength(254)`).
+     - `password`: string, min 12, max 128 characters (`@IsString()`, `@MinLength(12)`, `@MaxLength(128)`).
+  2. **Argon2 Integration**: Injected `PasswordService` into `AuthService` to securely hash raw passwords before storing.
+  3. **Duplicate Email Handling**:
+     - Pre-query check via `prisma.user.findUnique({ where: { email } })` throwing `ConflictException('Email is already registered.')`.
+     - Database error catch for Prisma code `P2002` re-throwing `ConflictException('Email is already registered.')`.
+  4. **Safe User Response**: Explicit Prisma select projection `{ id: true, name: true, email: true, createdAt: true }` strictly omitting `passwordHash`.
+  5. **Controller & Swagger**: Decorated with `@Public()`, `@Post('register')`, `@HttpCode(HttpStatus.CREATED)`, `@ResponseMessage('Account registered successfully')`, and OpenAPI schemas. Verified working successfully with CUID v2 generated user ID.
 
-#### Step 17.5 --- User registration (PLANNED)
-
-- **Goal:** Implement `POST /api/v1/auth/register` with input validation DTOs (`RegisterDto`), duplicate email checks, and hashed password persistence.
-
-**Goal:** Add only genuinely reusable, well-defined helpers.
-
-#### Step 17.6 --- User login (PLANNED)
-
-- **Goal:** Implement `POST /api/v1/auth/login` to validate credentials, generate tokens, initialize an `AuthSession`, and return tokens.
-
-Potential helpers to add when needed: - Safe date/formatting helpers -
-Pagination parsing helpers - Consistent query parsing helpers
+#### Step 17.6 --- User login and credential verification (IN PROGRESS)
+- **Goal:** Validate user email and password securely, returning user data while preparing for session tokens.
+- **Implemented Work:**
+  1. **Login Endpoint**: `POST /api/v1/auth/login` implemented in `AuthController.login()` annotated with `@Public()`, `@HttpCode(HttpStatus.OK)`, `@ResponseMessage('Login successful')`, `@ApiOkResponse`, and `@ApiUnauthorizedResponse`.
+  2. **Login DTO Validation (`LoginDto`)**:
+     - `email`: `@IsEmail()`, `@MaxLength(254)`, trimmed and normalized to lowercase via `@Transform()`.
+     - `password`: `@IsString()`, `@MinLength(12)`, `@MaxLength(128)`.
+  3. **Argon2 Password Verification**: Fetches stored `user.passwordHash` and executes `await this.passwordService.verifyPassword(password, user.passwordHash)`.
+  4. **Generic Invalid-Credentials Response**: Throws identical `UnauthorizedException('Invalid email or password.')` for both unknown emails and incorrect passwords, preventing account enumeration and timing side-channels.
+  5. **Safe User Response**: Returns `{ user: { id, name, email } }` strictly excluding `passwordHash`.
+  6. **Pending Work**: Token generation (stateless 15-minute JWT access token + 7-day rotating refresh token in `HttpOnly` cookie) and persistent `AuthSession` record creation are scheduled for Steps 17.7 and 17.8.
 
 #### Step 17.7 --- JWT access-token generation (PLANNED)
-
 - **Goal:** Issue stateless 15-minute JWT access tokens with payload containing `sub`, `email`, `roles`, `permissions`, and `sessionId`.
 
-Do not create generic utility functions without a real use case.
-
 #### Step 17.8 --- Refresh-token generation and storage (PLANNED)
-
 - **Goal:** Issue 7-day cryptographically random refresh tokens, set in `HttpOnly` `SameSite=Lax` cookies, and store their Argon2 hash in `AuthSession`.
 
-### Step 16.17 --- Review common infrastructure integration
-
 #### Step 17.9 --- Refresh-token rotation and reuse detection (PLANNED)
-
 - **Goal:** Implement `POST /api/v1/auth/refresh` to atomically rotate refresh tokens. If a previously consumed or revoked token is received, immediately revoke the session.
 
-**Goal:** Check the whole request lifecycle before feature development
-expands.
-
 #### Step 17.10 --- Session management (PLANNED)
-
 - **Goal:** Provide `GET /api/v1/auth/sessions` listing all active devices for the authenticated user with metadata.
 
-**Work:** 1. Confirm middleware runs and sets `X-Request-ID`. 2. Confirm
-successful responses are wrapped exactly once. 3. Confirm exceptions are
-handled exactly once. 4. Confirm request IDs appear in logs and error
-responses. 5. Confirm `@ResponseMessage()` overrides the default. 6.
-Confirm Swagger remains accessible with Helmet enabled. 7. Remove
-temporary demonstration routes. 8. Update this guide with final
-decisions.
-
 #### Step 17.11 --- Logout and session revocation (PLANNED)
-
 - **Goal:** Implement single-device logout (`POST /api/v1/auth/logout`), remote session termination (`DELETE /api/v1/auth/sessions/:id`), and revoke-all killswitch (`POST /api/v1/auth/logout-all`).
 
 #### Step 17.12 --- Forgot and reset password (PLANNED)
-
 - **Goal:** Implement time-limited cryptographic password reset tokens and automatic session revocation upon password update.
 
 #### Step 17.13 --- JWT strategy (PLANNED)
-
 - **Goal:** Implement `JwtAccessStrategy` extending `PassportStrategy(Strategy, 'jwt')` extracting Bearer tokens and returning `AuthenticatedUser`.
 
 #### Step 17.14 --- JWT authentication guard (PLANNED)
-
 - **Goal:** Implement `JwtAuthGuard` handling validation errors and throwing standard `UnauthorizedException`.
 
 #### Step 17.15 --- Global authentication guard (PLANNED)
-
 - **Goal:** Register `JwtAuthGuard` globally using `APP_GUARD` in `app.module.ts`.
 
 #### Step 17.16 --- Integrate `@Public()` and `@CurrentUser()` (PLANNED)
-
 - **Goal:** Ensure `JwtAuthGuard` checks `IS_PUBLIC_KEY` via `Reflector` to bypass public endpoints, and controllers cleanly extract `request.user` via `@CurrentUser()`.
 
 #### Step 17.17 --- Roles and permissions guards (PLANNED)
-
 - **Goal:** Implement `RolesGuard` and `PermissionsGuard` checking `@Roles()` and `@Permissions()` metadata against authenticated user claims.
 
 #### Step 17.18 --- Swagger authentication documentation (PLANNED)
-
 - **Goal:** Add `@ApiBearerAuth()`, `@ApiCookieAuth()`, request DTOs, and response schemas to OpenAPI documentation.
 
 ---
@@ -907,24 +791,11 @@ Implement each feature incrementally: schema/model, DTO validation,
 service, controller, Swagger documentation, authorization, and relevant
 database indexes.
 
-### Phase 17 --- Authentication and sessions
-
 ### Phase 17 --- Authentication and sessions (IN PROGRESS)
 
-**Goal:** Establish user identity securely.
 **Goal:** Establish user identity securely, support multi-device sessions with rotating refresh tokens, hash credentials with Argon2, and enforce global authentication guards.
 
-Work items: 1. Design the authentication and session data model. 2.
-Implement user registration. 3. Hash passwords securely (never store
-plain-text passwords). 4. Implement login and credential validation. 5.
-Implement JWT access tokens. 6. Design refresh-token/session storage and
-rotation. 7. Implement logout and session revocation. 8. Implement
-forgot-password and reset-password flows. 9. Add authentication
-strategies and guards. 10. Register a global authentication guard. 11.
-Use `@Public()` for public routes. 12. Populate `request.user` so
-`@CurrentUser()` works. 13. Document auth endpoints in Swagger.
-
-> Note: Detailed architecture specification is available in [`docs/AUTHENTICATION_ARCHITECTURE.md`](AUTHENTICATION_ARCHITECTURE.md). See **Section 6** above for the active 17.1–17.18 step-by-step roadmap. Steps 17.2–17.18 are planned and pending implementation.
+> Note: Detailed architecture specification is available in [`docs/AUTHENTICATION_ARCHITECTURE.md`](AUTHENTICATION_ARCHITECTURE.md). See **Section 6** above for the active 17.1–17.18 step-by-step roadmap. Steps 17.1, 17.3, 17.4, and 17.5 are complete. Step 17.6 is in progress. Steps 17.7+ are planned.
 
 ### Phase 18 --- Users
 

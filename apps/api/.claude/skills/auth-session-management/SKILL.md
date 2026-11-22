@@ -26,10 +26,11 @@ To ensure architectural integrity, distinguish clearly between implemented infra
 | **`AuthenticatedUser` Interface** | **Implemented** | `apps/api/src/common/interfaces/authenticated-user.interface.ts` |
 | **User Model with `passwordHash`**| **Implemented** | `apps/api/prisma/schema.prisma` (`User` model) |
 | **Swagger Bearer Auth Setup** | **Implemented** | `apps/api/src/main.ts` (`DocumentBuilder.addBearerAuth()`) |
-| **`AuthModule` & Controller** | *Planned* | `apps/api/src/modules/auth/` |
-| **`Session` Prisma Model** | *Planned* | `apps/api/prisma/schema.prisma` (relational session model) |
+| **Password Hashing (Argon2id)** | **Implemented** | `apps/api/src/common/services/password.service.ts` |
+| **Registration & Login Endpoints**| **Implemented** | `apps/api/src/modules/auth/auth.controller.ts` & `auth.service.ts` |
+| **JWT Access-Token Generation** | **Implemented** | `apps/api/src/modules/auth/auth.module.ts` (`JwtModule.registerAsync`) |
+| **`AuthSession` Prisma Model** | **Schema Defined** | `apps/api/prisma/schema.prisma` (migration pending) |
 | **Passport Strategies & Guards** | *Planned* | `apps/api/src/modules/auth/strategies/` & `guards/` |
-| **Argon2 Password & Token Hashing**| *Planned* | `apps/api/src/modules/auth/services/password.service.ts` |
 | **Roles & Permissions Guards** | *Planned* | `apps/api/src/common/guards/roles.guard.ts`, `permissions.guard.ts` |
 
 ---
@@ -68,7 +69,96 @@ WorkSphere adopts a **hybrid stateless/stateful token architecture**:
 
 ---
 
-## 3. Persistent Multi-Device Sessions (PostgreSQL & Prisma)
+## 3. JWT Access Token Architecture & Implementation
+
+### 3.1 JWT Structure & Claims
+WorkSphere access tokens are signed using HMAC-SHA256 (`HS256`) and follow the JSON Web Token (RFC 7519) standard:
+
+```typescript
+export interface JwtAccessPayload {
+  sub: string;            // Subject claim: Unique User ID (e.g. CUID v2 'cmwoz4yul0000lwcb4t80ondp')
+  iat?: number;           // Issued At timestamp (Unix epoch in seconds)
+  exp?: number;           // Expiration timestamp (Unix epoch in seconds)
+}
+```
+
+- **`sub` (Subject)**: Canonical identifier mapping directly to `User.id` in PostgreSQL.
+- **`iat` & `exp`**: Automatically attached by `@nestjs/jwt` during signing.
+
+### 3.2 Secret Management
+- **Environment Key**: `JWT_ACCESS_SECRET`.
+- **Loading Mechanism**: Injected asynchronously into `JwtModule` using NestJS `ConfigService.getOrThrow<string>('JWT_ACCESS_SECRET')`. If the secret is missing at application startup, initialization halts immediately to prevent running with insecure defaults.
+- **Security Rule**: The secret key must be high-entropy (256-bit+ cryptographically random string), stored strictly in `.env`, and never committed to source control or logged.
+
+### 3.3 Token Expiration
+- **Lifetime**: **15 minutes** (`expiresIn: '15m'`, returning `expiresIn: 900` seconds to the client).
+- **Security Rationale**: A short expiration period limits the window of vulnerability if a Bearer token is intercepted via network monitoring or client memory inspection.
+
+### 3.4 Module Configuration (`AuthModule`)
+```typescript
+// apps/api/src/modules/auth/auth.module.ts
+JwtModule.registerAsync({
+  imports: [ConfigModule],
+  inject: [ConfigService],
+  useFactory: (configService: ConfigService) => ({
+    secret: configService.getOrThrow<string>('JWT_ACCESS_SECRET'),
+    signOptions: {
+      expiresIn: (configService.get<string>('JWT_ACCESS_EXPIRES_IN') ??
+        '15m') as any,
+    },
+  }),
+})
+```
+
+### 3.5 Token Generation in `AuthService.login()`
+```typescript
+// apps/api/src/modules/auth/auth.service.ts
+const accessToken = await this.jwtService.signAsync({
+  sub: user.id,
+});
+```
+
+### 3.6 Login Response Structure
+Upon successful credential validation and token generation, the API returns:
+
+```json
+{
+  "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "tokenType": "Bearer",
+  "expiresIn": 900,
+  "user": {
+    "id": "cmwoz4yul0000lwcb4t80ondp",
+    "name": "John Doe",
+    "email": "john@example.com"
+  }
+}
+```
+
+When intercepted by the global `ResponseInterceptor`, the complete HTTP response envelope is:
+
+```json
+{
+  "success": true,
+  "message": "Login successful",
+  "data": {
+    "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+    "tokenType": "Bearer",
+    "expiresIn": 900,
+    "user": {
+      "id": "cmwoz4yul0000lwcb4t80ondp",
+      "name": "John Doe",
+      "email": "john@example.com"
+    }
+  },
+  "timestamp": "2026-11-20T18:30:00.000Z",
+  "path": "/api/v1/auth/login",
+  "requestId": "550e8400-e29b-41d4-a716-446655440000"
+}
+```
+
+---
+
+## 4. Persistent Multi-Device Sessions (PostgreSQL & Prisma)
 
 To support multiple active devices per user (laptops, mobile phones, tablets) and allow immediate session invalidation, sessions are stored in PostgreSQL using Prisma.
 

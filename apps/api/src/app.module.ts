@@ -16,6 +16,7 @@ import { CommonModule } from './common/common.module.js';
 import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter.js';
 import { ResponseInterceptor } from './common/interceptors/response.interceptor.js';
+import { AuthModule } from './modules/auth/auth.module.js';
 
 @Module({
   imports: [
@@ -28,6 +29,7 @@ import { ResponseInterceptor } from './common/interceptors/response.interceptor.
     RedisModule,
     SearchModule,
     CommonModule,
+    AuthModule,
   ],
   controllers: [AppController],
   providers: [
