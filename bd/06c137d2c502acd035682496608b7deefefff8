@@ -1,0 +1,42 @@
+apps/api/src/common/services/refresh-token.service.ts
+  h_5bef78a22fa1fe 1-9
+docs/AUTHENTICATION_ARCHITECTURE.md
+  h_5bef78a22fa1fe 12,16,20-21,27,29,35-50,59,66,73,123-124,128,151,165,178-180,182-244,253-255,257,259,264,266-267,269,275,278,281,283-292,297-304,307-309,314-315,317-320,322-341,402-463,469,471-488,495,500,505,510
+apps/api/src/common/services/token.service.ts
+  h_5bef78a22fa1fe 1-41
+apps/api/src/modules/auth/dto/login.dto.ts
+  h_5bef78a22fa1fe 1-25
+apps/api/src/modules/auth/auth.service.ts
+  h_5bef78a22fa1fe 1-105
+apps/api/.env.example
+  h_5bef78a22fa1fe 36-37
+docs/WORKSPHERE_STEP_GUIDE.md
+  h_5bef78a22fa1fe 507-530,534-581,624,626,628,630,632,634,636,638,645-650,652-654,656,660-661,663-664,666-667,669-670,672-673,675-676,678-679,681-682,684-685,687-688,695-696,701-703,711,713,715,717,719,721-747,798
+apps/api/.agents/skills/auth-session-management/SKILL.md
+  h_5bef78a22fa1fe 29-32,72-161
+apps/api/src/modules/auth/auth.controller.ts
+  h_5bef78a22fa1fe 1-63
+apps/api/prisma/schema.prisma
+  h_5bef78a22fa1fe 55,173-193
+apps/api/src/common/services/password.service.ts
+  h_5bef78a22fa1fe 1-23
+apps/api/src/modules/auth/dto/register.dto.ts
+  h_5bef78a22fa1fe 1-36
+.agents/skills/auth-session-management/SKILL.md
+  h_5bef78a22fa1fe 29-32,72-161
+apps/api/.claude/skills/auth-session-management/SKILL.md
+  h_5bef78a22fa1fe 29-32,72-161
+apps/api/src/modules/auth/auth.module.ts
+  h_5bef78a22fa1fe 1-30
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "bd06c137d2c502acd035682496608b7deefefff8",
+  "prompts": {},
+  "humans": {
+    "h_5bef78a22fa1fe": {
+      "author": "Dhru Viramgama <dhru@linearloop.io>"
+    }
+  }
+}
