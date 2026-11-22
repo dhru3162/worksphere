@@ -1,7 +1,19 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
+
+export interface RefreshTokenPayload {
+  sub: string;
+  sid: string;
+  jti: string;
+  type: 'refresh';
+}
+
+export interface AccessTokenPayload {
+  sub: string;
+  type: 'access';
+}
 
 @Injectable()
 export class TokenService {
@@ -10,14 +22,16 @@ export class TokenService {
     private readonly configService: ConfigService,
   ) {}
 
-  async generateAccessToken(userId: string) {
+  async generateAccessToken(userId: string): Promise<string> {
     return this.jwtService.signAsync({
       sub: userId,
       type: 'access',
     });
   }
 
-  async generateRefreshToken(userId: string, sessionId: string) {
+  async generateRefreshToken(userId: string, sessionId: string): Promise<string> {
+    const expiresIn =
+      this.configService.get<string>('JWT_REFRESH_EXPIRES_IN') ?? '7d';
     return this.jwtService.signAsync(
       {
         sub: userId,
@@ -27,15 +41,19 @@ export class TokenService {
       },
       {
         secret: this.configService.getOrThrow<string>('JWT_REFRESH_SECRET'),
-        expiresIn: '7d',
+        expiresIn: expiresIn as any,
       },
     );
   }
 
-  async verifyRefreshToken(token: string) {
-    return this.jwtService.verifyAsync(token, {
+  async verifyRefreshToken(token: string): Promise<RefreshTokenPayload> {
+    return this.jwtService.verifyAsync<RefreshTokenPayload>(token, {
       secret: this.configService.getOrThrow<string>('JWT_REFRESH_SECRET'),
       algorithms: ['HS256'],
     });
+  }
+
+  hashToken(token: string): string {
+    return createHash('sha256').update(token).digest('hex');
   }
 }

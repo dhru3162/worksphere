@@ -1,0 +1,202 @@
+export type WorkspaceRole = 'OWNER' | 'ADMIN' | 'MEMBER' | 'GUEST';
+
+export type ProjectRole =
+  | 'PROJECT_ADMIN'
+  | 'ADMIN'
+  | 'EDITOR'
+  | 'MEMBER'
+  | 'VIEWER';
+
+export const PERMISSIONS = {
+  // Workspace
+  WORKSPACE_CREATE: 'workspace.create',
+  WORKSPACE_READ: 'workspace.read',
+  WORKSPACE_UPDATE: 'workspace.update',
+  WORKSPACE_DELETE: 'workspace.delete',
+  WORKSPACE_INVITE: 'workspace.invite',
+  WORKSPACE_MANAGE_MEMBERS: 'workspace.manage_members',
+
+  // Project
+  PROJECT_CREATE: 'project.create',
+  PROJECT_READ: 'project.read',
+  PROJECT_UPDATE: 'project.update',
+  PROJECT_DELETE: 'project.delete',
+  PROJECT_MANAGE_MEMBERS: 'project.manage_members',
+
+  // Task
+  TASK_CREATE: 'task.create',
+  TASK_READ: 'task.read',
+  TASK_UPDATE: 'task.update',
+  TASK_DELETE: 'task.delete',
+  TASK_ASSIGN: 'task.assign',
+  TASK_COMMENT: 'task.comment',
+
+  // Chat
+  CHAT_READ: 'chat.read',
+  CHAT_SEND: 'chat.send',
+  CHAT_DELETE: 'chat.delete',
+} as const;
+
+export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
+
+export const WORKSPACE_PERMISSIONS: Record<
+  WorkspaceRole,
+  readonly Permission[]
+> = {
+  OWNER: [
+    PERMISSIONS.WORKSPACE_CREATE,
+    PERMISSIONS.WORKSPACE_READ,
+    PERMISSIONS.WORKSPACE_UPDATE,
+    PERMISSIONS.WORKSPACE_DELETE,
+    PERMISSIONS.WORKSPACE_INVITE,
+    PERMISSIONS.WORKSPACE_MANAGE_MEMBERS,
+    PERMISSIONS.PROJECT_CREATE,
+    PERMISSIONS.PROJECT_READ,
+    PERMISSIONS.PROJECT_UPDATE,
+    PERMISSIONS.PROJECT_DELETE,
+    PERMISSIONS.PROJECT_MANAGE_MEMBERS,
+    PERMISSIONS.TASK_CREATE,
+    PERMISSIONS.TASK_READ,
+    PERMISSIONS.TASK_UPDATE,
+    PERMISSIONS.TASK_DELETE,
+    PERMISSIONS.TASK_ASSIGN,
+    PERMISSIONS.TASK_COMMENT,
+    PERMISSIONS.CHAT_READ,
+    PERMISSIONS.CHAT_SEND,
+    PERMISSIONS.CHAT_DELETE,
+  ],
+  ADMIN: [
+    PERMISSIONS.WORKSPACE_CREATE,
+    PERMISSIONS.WORKSPACE_READ,
+    PERMISSIONS.WORKSPACE_UPDATE,
+    PERMISSIONS.WORKSPACE_INVITE,
+    PERMISSIONS.WORKSPACE_MANAGE_MEMBERS,
+    PERMISSIONS.PROJECT_CREATE,
+    PERMISSIONS.PROJECT_READ,
+    PERMISSIONS.PROJECT_UPDATE,
+    PERMISSIONS.PROJECT_DELETE,
+    PERMISSIONS.PROJECT_MANAGE_MEMBERS,
+    PERMISSIONS.TASK_CREATE,
+    PERMISSIONS.TASK_READ,
+    PERMISSIONS.TASK_UPDATE,
+    PERMISSIONS.TASK_DELETE,
+    PERMISSIONS.TASK_ASSIGN,
+    PERMISSIONS.TASK_COMMENT,
+    PERMISSIONS.CHAT_READ,
+    PERMISSIONS.CHAT_SEND,
+    PERMISSIONS.CHAT_DELETE,
+  ],
+  MEMBER: [
+    PERMISSIONS.WORKSPACE_READ,
+    PERMISSIONS.PROJECT_READ,
+    PERMISSIONS.PROJECT_CREATE,
+    PERMISSIONS.TASK_CREATE,
+    PERMISSIONS.TASK_READ,
+    PERMISSIONS.TASK_UPDATE,
+    PERMISSIONS.TASK_ASSIGN,
+    PERMISSIONS.TASK_COMMENT,
+    PERMISSIONS.CHAT_READ,
+    PERMISSIONS.CHAT_SEND,
+  ],
+  GUEST: [
+    PERMISSIONS.WORKSPACE_READ,
+    PERMISSIONS.PROJECT_READ,
+    PERMISSIONS.TASK_READ,
+    PERMISSIONS.TASK_COMMENT,
+    PERMISSIONS.CHAT_READ,
+  ],
+};
+
+export const PROJECT_PERMISSIONS: Record<ProjectRole, readonly Permission[]> = {
+  PROJECT_ADMIN: [
+    PERMISSIONS.PROJECT_READ,
+    PERMISSIONS.PROJECT_UPDATE,
+    PERMISSIONS.PROJECT_DELETE,
+    PERMISSIONS.PROJECT_MANAGE_MEMBERS,
+    PERMISSIONS.TASK_CREATE,
+    PERMISSIONS.TASK_READ,
+    PERMISSIONS.TASK_UPDATE,
+    PERMISSIONS.TASK_DELETE,
+    PERMISSIONS.TASK_ASSIGN,
+    PERMISSIONS.TASK_COMMENT,
+    PERMISSIONS.CHAT_READ,
+    PERMISSIONS.CHAT_SEND,
+    PERMISSIONS.CHAT_DELETE,
+  ],
+  ADMIN: [
+    PERMISSIONS.PROJECT_READ,
+    PERMISSIONS.PROJECT_UPDATE,
+    PERMISSIONS.PROJECT_DELETE,
+    PERMISSIONS.PROJECT_MANAGE_MEMBERS,
+    PERMISSIONS.TASK_CREATE,
+    PERMISSIONS.TASK_READ,
+    PERMISSIONS.TASK_UPDATE,
+    PERMISSIONS.TASK_DELETE,
+    PERMISSIONS.TASK_ASSIGN,
+    PERMISSIONS.TASK_COMMENT,
+    PERMISSIONS.CHAT_READ,
+    PERMISSIONS.CHAT_SEND,
+    PERMISSIONS.CHAT_DELETE,
+  ],
+  EDITOR: [
+    PERMISSIONS.PROJECT_READ,
+    PERMISSIONS.TASK_CREATE,
+    PERMISSIONS.TASK_READ,
+    PERMISSIONS.TASK_UPDATE,
+    PERMISSIONS.TASK_COMMENT,
+    PERMISSIONS.CHAT_READ,
+    PERMISSIONS.CHAT_SEND,
+  ],
+  MEMBER: [
+    PERMISSIONS.PROJECT_READ,
+    PERMISSIONS.TASK_CREATE,
+    PERMISSIONS.TASK_READ,
+    PERMISSIONS.TASK_UPDATE,
+    PERMISSIONS.TASK_COMMENT,
+    PERMISSIONS.CHAT_READ,
+    PERMISSIONS.CHAT_SEND,
+  ],
+  VIEWER: [
+    PERMISSIONS.PROJECT_READ,
+    PERMISSIONS.TASK_READ,
+    PERMISSIONS.CHAT_READ,
+  ],
+};
+
+export function hasWorkspacePermission(
+  role: WorkspaceRole | null | undefined,
+  permission: Permission,
+): boolean {
+  if (!role) return false;
+  return WORKSPACE_PERMISSIONS[role]?.includes(permission) ?? false;
+}
+
+export function hasProjectPermission(
+  role: ProjectRole | null | undefined,
+  permission: Permission,
+): boolean {
+  if (!role) return false;
+  return PROJECT_PERMISSIONS[role]?.includes(permission) ?? false;
+}
+
+export function hasPermission(
+  context: {
+    workspaceRole?: WorkspaceRole | null;
+    projectRole?: ProjectRole | null;
+  },
+  permission: Permission,
+): boolean {
+  if (
+    context.workspaceRole &&
+    hasWorkspacePermission(context.workspaceRole, permission)
+  ) {
+    return true;
+  }
+  if (
+    context.projectRole &&
+    hasProjectPermission(context.projectRole, permission)
+  ) {
+    return true;
+  }
+  return false;
+}

@@ -633,9 +633,9 @@ The global exception filter and response interceptor are registered through Nest
 
 ------------------------------------------------------------------------
 
-## 6. Current phase --- Phase 17: Authentication and Session Management (IN PROGRESS)
+## 6. Current phase --- Phase 17: Authentication and Session Management (COMPLETE)
 
-**Goal:** Establish user identity securely, support multi-device sessions with rotating refresh tokens, hash credentials with Argon2, and enforce global authentication guards.
+**Goal:** Establish user identity securely, support multi-device sessions with rotating refresh tokens, hash credentials with Argon2, enforce global authentication guards, and deliver a premium neumorphic frontend experience.
 
 > Comprehensive architecture specification: [`docs/AUTHENTICATION_ARCHITECTURE.md`](AUTHENTICATION_ARCHITECTURE.md)  
 > Operational skill guide: `.agents/skills/auth-session-management/SKILL.md`
@@ -649,9 +649,9 @@ The global exception filter and response interceptor are registered through Nest
                           architecture and          
                           planning                  
 
-  17.2                    Authentication database   SCHEMA DEFINED
-                          schema (`AuthSession` in  
-                          Prisma)                   
+  17.2                    Authentication database   DONE
+                          schema (`AuthSession` &   
+                          `PasswordResetToken`)     
 
   17.3                    Install authentication    DONE
                           dependencies (passport,   
@@ -663,43 +663,46 @@ The global exception filter and response interceptor are registered through Nest
   17.5                    User registration         DONE
                           (RegisterDto, validation) 
 
-  17.6                    User login and            IN PROGRESS
+  17.6                    User login and            DONE
                           credential verification   
 
-  17.7                    JWT access-token          PLANNED
+  17.7                    JWT access-token          DONE
                           generation (15m TTL)      
 
-  17.8                    Refresh-token generation  PLANNED
+  17.8                    Refresh-token generation  DONE
                           and hashed storage        
 
-  17.9                    Refresh-token rotation    PLANNED
+  17.9                    Refresh-token rotation    DONE
                           and reuse detection       
 
-  17.10                   Multi-device session      PLANNED
+  17.10                   Multi-device session      DONE
                           management endpoints      
 
-  17.11                   Logout and session        PLANNED
+  17.11                   Logout and session        DONE
                           revocation mechanisms     
 
-  17.12                   Forgot and reset password PLANNED
+  17.12                   Forgot and reset password DONE
                           token workflows           
 
-  17.13                   Passport JWT access       PLANNED
+  17.13                   Passport JWT access       DONE
                           strategy                  
 
-  17.14                   JWT authentication guard  PLANNED
+  17.14                   JWT authentication guard  DONE
 
-  17.15                   Global authentication     PLANNED
+  17.15                   Global authentication     DONE
                           guard (`APP_GUARD`)       
 
-  17.16                   Integrate `@Public()` and PLANNED
+  17.16                   Integrate `@Public()` and DONE
                           `@CurrentUser()` in auth  
 
-  17.17                   Roles and permissions     PLANNED
+  17.17                   Roles and permissions     DONE
                           guards integration        
 
-  17.18                   Swagger authentication    PLANNED
+  17.18                   Swagger authentication    DONE
                           documentation             
+
+  17.19                   Neumorphic Frontend Design DONE
+                          (Light & Dark Mode, Sileo)
   -------------------------------------------------------------------------
 
 ### Detailed Step Breakdown
@@ -791,13 +794,13 @@ Implement each feature incrementally: schema/model, DTO validation,
 service, controller, Swagger documentation, authorization, and relevant
 database indexes.
 
-### Phase 17 --- Authentication and sessions (IN PROGRESS)
+### Phase 17 --- Authentication and sessions (DONE)
 
 **Goal:** Establish user identity securely, support multi-device sessions with rotating refresh tokens, hash credentials with Argon2, and enforce global authentication guards.
 
-> Note: Detailed architecture specification is available in [`docs/AUTHENTICATION_ARCHITECTURE.md`](AUTHENTICATION_ARCHITECTURE.md). See **Section 6** above for the active 17.1–17.18 step-by-step roadmap. Steps 17.1, 17.3, 17.4, and 17.5 are complete. Step 17.6 is in progress. Steps 17.7+ are planned.
+> Note: Detailed architecture specification is available in [`docs/AUTHENTICATION_ARCHITECTURE.md`](AUTHENTICATION_ARCHITECTURE.md). Steps 17.1–17.19 are fully implemented, verified, and source-code audited. Phase 17 is COMPLETE.
 
-### Phase 18 --- Users
+### Phase 18 --- Users (NEXT STEP)
 
 **Goal:** Manage user profiles and account information.
 
@@ -1017,13 +1020,9 @@ Use this prompt when continuing WorkSphere in a new chat:
 
 ### Current resume point
 
-At the time this guide was created:
-
-- Steps 1--16.11 are recorded as completed.
-- The next planned task is **Step 16.12 --- Create the `@Public()`
-  decorator**.
-- After that, continue the remaining common infrastructure steps
-  before starting Authentication.
+- Phase 1--16 (Common infrastructure & cross-cutting components) are completed.
+- Phase 17 (Authentication, Multi-device session rotation, Argon2id credentials, RBAC guards & frontend UI) is **COMPLETED**.
+- The next planned task is **Phase 18 --- Users & Profiles**.
 
 ---
 

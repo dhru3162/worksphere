@@ -16,11 +16,15 @@ enum WorkspaceRole {
   OWNER
   ADMIN
   MEMBER
+  GUEST
 }
 
 enum ProjectRole {
+  PROJECT_ADMIN
   ADMIN
+  EDITOR
   MEMBER
+  VIEWER
 }
 
 enum TaskStatus {
@@ -45,14 +49,15 @@ model User {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  ownedWorkspaces Workspace[]       @relation("WorkspaceOwner")
-  memberships     WorkspaceMember[]
-  createdProjects Project[]         @relation("ProjectCreator")
-  projectMembers  ProjectMember[]
-  createdTasks    Task[]            @relation("TaskCreator")
-  taskAssignments TaskAssignee[]
-  comments        Comment[]
-  sessions        AuthSession[]
+  ownedWorkspaces     Workspace[]          @relation("WorkspaceOwner")
+  memberships         WorkspaceMember[]
+  createdProjects     Project[]            @relation("ProjectCreator")
+  projectMembers      ProjectMember[]
+  createdTasks        Task[]               @relation("TaskCreator")
+  taskAssignments     TaskAssignee[]
+  comments            Comment[]
+  sessions            AuthSession[]
+  passwordResetTokens PasswordResetToken[]
 }
 
 model Workspace {
@@ -191,4 +196,18 @@ model AuthSession {
   @@index([userId, revokedAt, expiresAt])
   @@index([userId, createdAt])
   @@index([expiresAt])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@index([tokenHash])
 }

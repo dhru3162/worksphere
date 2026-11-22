@@ -1,50 +1,192 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-neu-bg: var(--neu-bg);
+  --color-neu-card: var(--neu-card);
+  --color-neu-text: var(--neu-text);
+  --color-neu-muted: var(--neu-muted);
+  --color-neu-border: var(--neu-border);
+  --color-neu-accent: var(--neu-accent);
+  --color-neu-accent-hover: var(--neu-accent-hover);
+  --color-neu-shadow-light: var(--neu-shadow-light);
+  --color-neu-shadow-dark: var(--neu-shadow-dark);
+
+  --shadow-neu-flat: var(--shadow-neu-flat);
+  --shadow-neu-raised: var(--shadow-neu-raised);
+  --shadow-neu-raised-sm: var(--shadow-neu-raised-sm);
+  --shadow-neu-raised-lg: var(--shadow-neu-raised-lg);
+  --shadow-neu-inset: var(--shadow-neu-inset);
+  --shadow-neu-inset-focus: var(--shadow-neu-inset-focus);
+  --shadow-neu-button: var(--shadow-neu-button);
+  --shadow-neu-button-pressed: var(--shadow-neu-button-pressed);
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --neu-bg: #fafafa;
+  --neu-card: #ffffff;
+  --neu-text: #09090b;
+  --neu-muted: #71717a;
+  --neu-border: #e4e4e7;
+  --neu-accent: #18181b;
+  --neu-accent-hover: #27272a;
+  --neu-shadow-light: transparent;
+  --neu-shadow-dark: rgba(0, 0, 0, 0.06);
+
+  --shadow-neu-flat: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-neu-raised: 0 1px 3px rgba(0, 0, 0, 0.04), 0 8px 24px -6px rgba(0, 0, 0, 0.05);
+  --shadow-neu-raised-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-neu-raised-lg: 0 1px 2px rgba(0, 0, 0, 0.04), 0 16px 36px -10px rgba(0, 0, 0, 0.07);
+  --shadow-neu-inset: none;
+  --shadow-neu-inset-focus: 0 0 0 3px rgba(24, 24, 27, 0.08);
+  --shadow-neu-button: 0 1px 2px rgba(0, 0, 0, 0.08);
+  --shadow-neu-button-pressed: inset 0 1px 2px rgba(0, 0, 0, 0.15);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+.dark {
+  --neu-bg: #09090b;
+  --neu-card: #111113;
+  --neu-text: #fafafa;
+  --neu-muted: #a1a1aa;
+  --neu-border: rgba(255, 255, 255, 0.09);
+  --neu-accent: #fafafa;
+  --neu-accent-hover: #e4e4e7;
+  --neu-shadow-light: rgba(255, 255, 255, 0.06);
+  --neu-shadow-dark: rgba(0, 0, 0, 0.65);
+
+  --shadow-neu-flat: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-neu-raised: inset 0 1px 0 0 rgba(255, 255, 255, 0.06), 0 12px 32px -8px rgba(0, 0, 0, 0.65);
+  --shadow-neu-raised-sm: inset 0 1px 0 0 rgba(255, 255, 255, 0.06), 0 2px 6px rgba(0, 0, 0, 0.4);
+  --shadow-neu-raised-lg: inset 0 1px 0 0 rgba(255, 255, 255, 0.07), 0 20px 44px -12px rgba(0, 0, 0, 0.75);
+  --shadow-neu-inset: none;
+  --shadow-neu-inset-focus: 0 0 0 3px rgba(255, 255, 255, 0.1);
+  --shadow-neu-button: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow-neu-button-pressed: inset 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    max-width: 100vw;
+    min-height: 100vh;
+    background-color: var(--neu-bg);
+    color: var(--neu-text);
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
 }
 
-html,
-body {
-  max-width: 100vw;
-  overflow-x: hidden;
+/* Subtle entrance animation */
+@keyframes neuFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-body {
-  color: var(--foreground);
-  background: var(--background);
+.animate-neu-enter {
+  animation: neuFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-* {
-  box-sizing: border-box;
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* -------------------- Sileo Toast Embedded Styles -------------------- */
+:root {
+  --sileo-spring-easing: linear(0, 0.002 0.6%, 0.007 1.2%, 0.015 1.8%, 0.026 2.4%, 0.041 3.1%, 0.06 3.8%,
+      0.108 5.3%, 0.157 6.6%, 0.214 8%, 0.467 13.7%, 0.577 16.3%, 0.631 17.7%,
+      0.682 19.1%, 0.73 20.5%, 0.771 21.8%, 0.808 23.1%, 0.844 24.5%, 0.874 25.8%,
+      0.903 27.2%, 0.928 28.6%, 0.952 30.1%, 0.972 31.6%, 0.988 33.1%, 1.01 35.7%,
+      1.025 38.5%, 1.034 41.6%, 1.038 45%, 1.035 50.1%, 1.012 64.2%, 1.003 73%,
+      0.999 83.7%, 1);
+  --sileo-duration: 600ms;
+  --sileo-height: 40px;
+  --sileo-width: 350px;
+  --sileo-state-success: #10b981;
+  --sileo-state-loading: #64748b;
+  --sileo-state-error: #f43f5e;
+  --sileo-state-warning: #f59e0b;
+  --sileo-state-info: #2563eb;
+  --sileo-state-action: #2563eb;
+}
+
+[data-sileo-toast] {
+  position: relative;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: none;
+  border: 0;
+  background: transparent;
   padding: 0;
-  margin: 0;
+  width: var(--sileo-width);
+  height: var(--_h, var(--sileo-height));
+  opacity: 0;
+  transform: translateZ(0) scale(0.95);
+  transform-origin: center;
+  contain: layout style;
+  overflow: visible;
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
+[data-sileo-toast][data-state="loading"] {
+  cursor: default;
 }
 
-.imgDark {
-  display: none;
+[data-sileo-toast][data-ready="true"] {
+  opacity: 1;
+  transform: translateZ(0) scale(1);
+  transition:
+    transform calc(var(--sileo-duration) * 0.66) var(--sileo-spring-easing),
+    opacity calc(var(--sileo-duration) * 0.66) var(--sileo-spring-easing),
+    margin-bottom calc(var(--sileo-duration) * 0.66) var(--sileo-spring-easing),
+    margin-top calc(var(--sileo-duration) * 0.66) var(--sileo-spring-easing),
+    height var(--sileo-duration) var(--sileo-spring-easing);
 }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
-  }
+[data-sileo-viewport][data-position^="top"] [data-sileo-toast]:not([data-ready="true"]) {
+  transform: translateY(-6px) scale(0.95);
+}
 
-  .imgLight {
-    display: none;
-  }
-  .imgDark {
-    display: unset;
-  }
+[data-sileo-viewport][data-position^="bottom"] [data-sileo-toast]:not([data-ready="true"]) {
+  transform: translateY(6px) scale(0.95);
+}
+
+[data-sileo-toast][data-ready="true"][data-exiting="true"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+[data-sileo-viewport] {
+  position: fixed;
+  z-index: 9999;
+  display: flex;
+  gap: 0.75rem;
+  padding: 1rem;
+  pointer-events: none;
+  max-width: calc(100vw - 1.5rem);
+}
+
+[data-sileo-viewport][data-position^="top"] {
+  top: 0;
+  flex-direction: column-reverse;
+}
+
+[data-sileo-viewport][data-position$="right"] {
+  right: 0;
+  align-items: flex-end;
 }

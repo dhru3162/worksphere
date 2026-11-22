@@ -1,8 +1,8 @@
 # WorkSphere: Authentication & Session Management Architecture
 
-> **Status:** Architecture Approved / In Progress (Implementation: Phase 17)  
+> **Status:** Completed & Audited (Phase 17)  
 > **Target Module:** `apps/api/src/modules/auth/`  
-> **Last Updated:** 20 November 2026
+> **Last Updated:** 22 November 2026
 
 ---
 
@@ -19,7 +19,7 @@ It is vital to distinguish clearly between identity verification and access perm
 | Dimension       | Authentication (AuthN)                                     | Authorization (AuthZ)                                                     |
 | :-------------- | :--------------------------------------------------------- | :------------------------------------------------------------------------ |
 | **Question**    | _"Who are you?"_                                           | _"What are you permitted to do?"_                                         |
-| **Mechanism**   | Email/password, Argon2 verify, JWT access & refresh tokens | RBAC roles (`OWNER`, `ADMIN`, `MEMBER`), permission capability keys       |
+| **Mechanism**   | Email/password, Argon2 verify, JWT access & refresh tokens | RBAC roles (`OWNER`, `ADMIN`, `MEMBER`, `GUEST`), permission capability keys |
 | **Enforcement** | `JwtAuthGuard`, `JwtStrategy`, `Passport`                  | `RolesGuard`, `PermissionsGuard`, workspace membership checks             |
 | **Context**     | Injects verified `AuthenticatedUser` into `request.user`   | Validates `request.user` claims against target workspace/project resource |
 
@@ -34,20 +34,27 @@ WorkSphere is an enterprise-grade, multi-tenant collaboration platform handling 
 
 ### 1.4 Implementation Status Matrix
 
-| Component                                     | Status             | Location / Implementation Details                                               |
-| :-------------------------------------------- | :----------------- | :------------------------------------------------------------------------------ |
-| **`@Public()` Decorator**                     | **Implemented**    | `apps/api/src/common/decorators/public.decorator.ts`                            |
-| **`@CurrentUser()` Decorator**                | **Implemented**    | `apps/api/src/common/decorators/current-user.decorator.ts`                      |
-| **`@Roles()` & `@Permissions()`**             | **Implemented**    | `apps/api/src/common/decorators/roles.decorator.ts`, `permissions.decorator.ts` |
-| **`AuthenticatedUser` Interface**             | **Implemented**    | `apps/api/src/common/interfaces/authenticated-user.interface.ts`                |
-| **Password Hashing (`PasswordService`)**      | **Implemented**    | `apps/api/src/common/services/password.service.ts` (Argon2id)                   |
-| **User Registration (`POST /auth/register`)** | **Implemented**    | `apps/api/src/modules/auth/auth.controller.ts` & `auth.service.ts`              |
-| **Registration Validation (`RegisterDto`)**   | **Implemented**    | `apps/api/src/modules/auth/dto/register.dto.ts`                                 |
-| **Duplicate Email & Safe User Return**        | **Implemented**    | Handled via pre-check + Prisma `P2002` conflict; `passwordHash` omitted         |
-| **User Login (`POST /auth/login`)**           | **In Progress**    | `apps/api/src/modules/auth/auth.controller.ts` & `auth.service.ts`              |
-| **`AuthSession` Model**                       | **Schema Defined** | `apps/api/prisma/schema.prisma` (migration pending)                             |
-| **JWT Access & Refresh Token Rotation**       | _Planned_          | Steps 17.7–17.9                                                                 |
-| **Passport Strategies & Guards**              | _Planned_          | Steps 17.13–17.15                                                               |
+| Component                                             | Status          | Location / Implementation Details                                               |
+| :---------------------------------------------------- | :-------------- | :------------------------------------------------------------------------------ |
+| **`@Public()` Decorator**                             | **Implemented** | `apps/api/src/common/decorators/public.decorator.ts`                            |
+| **`@CurrentUser()` Decorator**                        | **Implemented** | `apps/api/src/common/decorators/current-user.decorator.ts`                      |
+| **`@Roles()` & `@Permissions()`**                     | **Implemented** | `apps/api/src/common/decorators/roles.decorator.ts`, `permissions.decorator.ts` |
+| **`AuthenticatedUser` Interface**                     | **Implemented** | `apps/api/src/common/interfaces/authenticated-user.interface.ts`                |
+| **Password Hashing (`PasswordService`)**              | **Implemented** | `apps/api/src/common/services/password.service.ts` (Argon2id)                   |
+| **User Registration (`POST /auth/register`)**         | **Implemented** | `apps/api/src/modules/auth/auth.controller.ts` & `auth.service.ts` (min 12 chars)|
+| **Registration Validation (`RegisterDto`)**           | **Implemented** | `apps/api/src/modules/auth/dto/register.dto.ts`                                 |
+| **Duplicate Email & Safe User Return**                | **Implemented** | Handled via pre-check + Prisma `P2002` conflict; `passwordHash` omitted         |
+| **User Login (`POST /auth/login`)**                   | **Implemented** | `apps/api/src/modules/auth/auth.controller.ts` & `auth.service.ts`              |
+| **`AuthSession` & `PasswordResetToken` Models**       | **Implemented** | `apps/api/prisma/schema.prisma`                                                 |
+| **JWT Access & Refresh Token Rotation**               | **Implemented** | `apps/api/src/common/services/token.service.ts` & `auth.service.ts`             |
+| **Token Reuse Anomaly Detection**                     | **Implemented** | Immediate session revocation on hash mismatch during refresh                    |
+| **Passport JWT Strategy (`JwtStrategy`)**             | **Implemented** | `apps/api/src/modules/auth/strategies/jwt.strategy.ts`                          |
+| **Global JWT Guard (`JwtAuthGuard`)**                 | **Implemented** | `apps/api/src/modules/auth/guards/jwt-auth.guard.ts` (APP_GUARD in `AppModule`)  |
+| **Global Roles & Permissions Guards**                 | **Implemented** | `RolesGuard` & `PermissionsGuard` (APP_GUARD in `AppModule`)                     |
+| **Contextual Authorization (`AuthorizationService`)** | **Implemented** | `apps/api/src/common/services/authorization.service.ts` (with tenant cross-check)|
+| **Session Revocation (`/logout`, `/logout-all`)**     | **Implemented** | Single-session & all-device revocation with cookie clearing                     |
+| **Password Reset (`/forgot-password`, `/reset-password`)** | **Implemented** | Secure token hash verification & multi-session invalidation               |
+| **Frontend Authentication UI & RBAC**                 | **Implemented** | `apps/web/` with dark/light themes, Sileo notifications, and Demo Simulator    |
 
 ---
 
@@ -473,19 +480,19 @@ The implementation follows a strict, incremental path:
 - **17.3 — Install authentication dependencies** _(COMPLETE)_: Installed `@nestjs/passport`, `@nestjs/jwt`, `passport`, `passport-jwt`, `argon2`, and `cookie-parser`.
 - **17.4 — Password hashing using Argon2** _(COMPLETE)_: Implemented `PasswordService` in `common/services/password.service.ts` with Argon2id configuration.
 - **17.5 — User registration** _(COMPLETE)_: Created `RegisterDto` with strict validation, duplicate email conflict handling, Argon2 password hashing, and safe user projection.
-- **17.6 — User login** _(IN PROGRESS)_: Verify credentials, generate tokens, and create persistent session.
-- **17.7 — JWT access-token generation** _(PLANNED)_: Configure `@nestjs/jwt` module with secret keys and 15-minute TTL.
-- **17.8 — Refresh-token generation and storage** _(PLANNED)_: Generate cryptographically secure refresh token, hash it, store in `AuthSession`.
-- **17.9 — Refresh-token rotation** _(PLANNED)_: Implement atomic token rotation and reuse detection transaction.
-- **17.10 — Session management** _(PLANNED)_: Build session listing, device identification, and active session querying.
-- **17.11 — Logout and session revocation** _(PLANNED)_: Implement single-session logout and multi-session revocation.
-- **17.12 — Forgot and reset password** _(PLANNED)_: Implement password reset tokens and session invalidation on password change.
-- **17.13 — JWT strategy** _(PLANNED)_: Implement `JwtAccessStrategy` mapping payloads to `AuthenticatedUser`.
-- **17.14 — JWT authentication guard** _(PLANNED)_: Implement `JwtAuthGuard` handling token validation.
-- **17.15 — Global authentication guard** _(PLANNED)_: Register `JwtAuthGuard` via `APP_GUARD` in `app.module.ts`.
-- **17.16 — Integrate `@Public()` and `@CurrentUser()`** _(PLANNED)_: Wire existing common decorators to the auth guard and controllers.
-- **17.17 — Roles and permissions guards** _(PLANNED)_: Implement RBAC guards validating user claims against endpoint requirements.
-- **17.18 — Swagger authentication documentation** _(PLANNED)_: Annotate auth endpoints and models for interactive `/api/docs`.
+- **17.6 — User login** _(COMPLETE)_: Verified credentials with Argon2id, generated access token (15m) and refresh token (7d), and set HttpOnly cookie.
+- **17.7 — JWT access-token generation** _(COMPLETE)_: Configured `JwtModule` with `JWT_ACCESS_SECRET` and `JWT_ACCESS_EXPIRES_IN`.
+- **17.8 — Refresh-token generation and storage** _(COMPLETE)_: Created `AuthSession` with cryptographically secure SHA-256 token hash.
+- **17.9 — Refresh-token rotation** _(COMPLETE)_: Implemented token rotation and instant session revocation upon reuse detection.
+- **17.10 — Session management** _(COMPLETE)_: Tracked userAgent, IP, and multi-device active sessions.
+- **17.11 — Logout and session revocation** _(COMPLETE)_: Implemented `/logout` (single-session) and `/logout-all` (all devices).
+- **17.12 — Forgot and reset password** _(COMPLETE)_: Implemented `PasswordResetToken` workflows and mass session revocation on password update.
+- **17.13 — JWT strategy** _(COMPLETE)_: Implemented `JwtStrategy` with Passport JWT extracting Bearer tokens.
+- **17.14 — JWT authentication guard** _(COMPLETE)_: Implemented `JwtAuthGuard` supporting `@Public()`.
+- **17.15 — Global authentication guard** _(COMPLETE)_: Registered `JwtAuthGuard` globally via `APP_GUARD`.
+- **17.16 — Integrate `@Public()` and `@CurrentUser()`** _(COMPLETE)_: Wrote decorators for auth bypass and parameter extraction.
+- **17.17 — Roles and permissions guards (RBAC)** _(COMPLETE)_: Implemented `RolesGuard`, `PermissionsGuard`, and `AuthorizationService` enforcing Workspace and Project roles and granular permissions.
+- **17.18 — Swagger authentication documentation** _(COMPLETE)_: Annotated all endpoints with `@ApiTags('Authentication')`, `@ApiBearerAuth()`, and response models.
 
 ---
 
@@ -510,3 +517,56 @@ The implementation follows a strict, incremental path:
 
 - **Decision**: Run authentication inside `apps/api` rather than an isolated Auth microservice.
 - **Rationale**: Avoids network hops, distributed transaction failures, gRPC/RPC serialization overhead, and dual deployment complexity. In-process dependency injection allows other domain modules (`users`, `workspaces`) to communicate with `AuthService` with zero network overhead.
+
+---
+
+## 13. Role-Based Access Control (RBAC) Architecture
+
+WorkSphere enforces authorization separately from authentication:
+
+1. **Authentication (AuthN)**: Handled by `JwtStrategy` and `JwtAuthGuard`, validating token signatures and injecting verified `AuthenticatedUser` into `request.user`.
+2. **Authorization (AuthZ)**: Handled by `RolesGuard`, `PermissionsGuard`, and `AuthorizationService`.
+
+### 13.1 Workspace Roles Hierarchy
+
+| Workspace Role | Key Capabilities & Restrictions |
+| :--- | :--- |
+| **`OWNER`** | Full workspace authority. Manages billing, workspace settings, role assignments. **Exclusive right to delete workspace or transfer ownership**. Cannot be removed or demoted by others. |
+| **`ADMIN`** | Manages workspace members, invites users, manages projects, and configures workspace settings. Cannot delete workspace. |
+| **`MEMBER`** | Standard collaborative access. Creates projects, manages assigned tasks, participates in team chat. |
+| **`GUEST`** | Read-only / limited commenting access. Restrictive access to explicitly shared projects/tasks. |
+
+### 13.2 Project Roles Hierarchy
+
+| Project Role | Key Capabilities & Restrictions |
+| :--- | :--- |
+| **`PROJECT_ADMIN`** | Manages project settings, member assignments, and all project task pipelines. Workspace `OWNER` and `ADMIN` automatically inherit `PROJECT_ADMIN` privileges across all workspace projects. |
+| **`EDITOR`** | Creates and updates tasks, modifies task status/priority, leaves comments, participates in chat discussions. |
+| **`VIEWER`** | Read-only access to project overview, task boards, and comments. Cannot modify tasks or delete resources. |
+
+### 13.3 Granular Permission Registry
+
+Permissions follow a hierarchical `resource.action` naming convention:
+- **Workspace**: `workspace.create`, `workspace.read`, `workspace.update`, `workspace.delete`, `workspace.invite`, `workspace.manage_members`.
+- **Project**: `project.create`, `project.read`, `project.update`, `project.delete`, `project.manage_members`.
+- **Task**: `task.create`, `task.read`, `task.update`, `task.delete`, `task.assign`, `task.comment`.
+- **Chat**: `chat.read`, `chat.send`, `chat.delete`.
+
+### 13.4 Guard Execution Flow
+
+```mermaid
+flowchart TD
+    Req[Incoming HTTP Request] --> JWT[JwtAuthGuard (Authentication)]
+    JWT -->|Valid JWT| Extraction[Extract Context (workspaceId, projectId, taskId)]
+    JWT -->|Invalid / Missing| 401[401 Unauthorized]
+    Extraction --> Roles{Has @Roles()?}
+    Roles -->|Yes| RolesG[RolesGuard verifies membership & role]
+    Roles -->|No| Perms{Has @Permissions()?}
+    RolesG -->|Role matches| Perms
+    RolesG -->|Role denied| 403[403 Forbidden]
+    Perms -->|Yes| PermsG[PermissionsGuard verifies granular capabilities]
+    Perms -->|No| Handler[Controller Route Handler]
+    PermsG -->|All granted| Handler
+    PermsG -->|Missing permission| 403
+```
+

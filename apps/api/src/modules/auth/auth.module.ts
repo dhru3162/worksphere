@@ -1,14 +1,18 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
+import { PassportModule } from '@nestjs/passport';
+
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
 import { PasswordService } from '../../common/services/password.service.js';
 import { TokenService } from '../../common/services/token.service.js';
-import { RefreshTokenService } from '../../common/services/refresh-token.service.js';
+import { EmailService } from '../../common/services/email.service.js';
+import { JwtStrategy } from './strategies/jwt.strategy.js';
 
 @Module({
   imports: [
+    PassportModule.register({ defaultStrategy: 'jwt' }),
     JwtModule.registerAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
@@ -20,11 +24,22 @@ import { RefreshTokenService } from '../../common/services/refresh-token.service
         },
       }),
     }),
-    TokenService,
-    RefreshTokenService,
   ],
   controllers: [AuthController],
-  providers: [AuthService, PasswordService],
-  exports: [AuthService, PasswordService],
+  providers: [
+    AuthService,
+    PasswordService,
+    TokenService,
+    EmailService,
+    JwtStrategy,
+  ],
+  exports: [
+    AuthService,
+    PasswordService,
+    TokenService,
+    EmailService,
+    JwtStrategy,
+    PassportModule,
+  ],
 })
 export class AuthModule {}
