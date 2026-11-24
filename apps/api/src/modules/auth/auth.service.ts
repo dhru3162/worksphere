@@ -2,7 +2,6 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
-  NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { randomBytes, createHash, randomUUID } from 'node:crypto';
@@ -12,6 +11,20 @@ import { TokenService } from '../../common/services/token.service.js';
 import { EmailService } from '../../common/services/email.service.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
+import {
+  OAuthFlowError,
+  type OAuthIntent,
+  type VerifiedOAuthProfile,
+  type OAuthProvider,
+} from './oauth.types.js';
+
+interface SessionUser {
+  id: string;
+  name: string;
+  email: string;
+  tokenVersion: number;
+  avatarUrl: string | null;
+}
 
 @Injectable()
 export class AuthService {
@@ -79,6 +92,9 @@ export class AuthService {
         name: true,
         email: true,
         passwordHash: true,
+        tokenVersion: true,
+        isActive: true,
+        avatarUrl: true,
       },
     });
 
@@ -95,6 +111,101 @@ export class AuthService {
       throw new UnauthorizedException('Invalid email or password.');
     }
 
+    if (!user.isActive) {
+      throw new UnauthorizedException('Invalid email or password.');
+    }
+
+    return this.createSession(user, userAgent, ipAddress);
+  }
+
+  async authenticateGoogle(
+    profile: VerifiedOAuthProfile,
+    intent: OAuthIntent,
+    userAgent?: string,
+    ipAddress?: string,
+  ) {
+    return this.authenticateOAuth(
+      'google',
+      profile,
+      intent,
+      userAgent,
+      ipAddress,
+    );
+  }
+
+  async authenticateOAuth(
+    provider: OAuthProvider,
+    profile: VerifiedOAuthProfile,
+    intent: OAuthIntent,
+    userAgent?: string,
+    ipAddress?: string,
+  ) {
+    const identityWhere =
+      provider === 'google'
+        ? { googleId: profile.subject }
+        : { githubId: profile.subject };
+    const select = {
+      id: true,
+      name: true,
+      email: true,
+      tokenVersion: true,
+      isActive: true,
+      avatarUrl: true,
+    } as const;
+    let user = await this.prisma.user.findUnique({
+      where: identityWhere,
+      select,
+    });
+    if (!user) {
+      const existing = await this.prisma.user.findUnique({
+        where: { email: profile.email },
+        select: { id: true },
+      });
+      if (existing) throw new OAuthFlowError(`${provider}_account_exists`);
+      if (intent !== 'signup')
+        throw new OAuthFlowError(`${provider}_signup_required`);
+
+      // Provider accounts get no known local password. Recovery can set one later.
+      const passwordHash = await this.passwordService.hashPassword(
+        randomBytes(48).toString('base64url'),
+      );
+      try {
+        user = await this.prisma.user.create({
+          data: {
+            name: profile.name,
+            email: profile.email,
+            ...identityWhere,
+            passwordHash,
+          },
+          select,
+        });
+      } catch (error: unknown) {
+        if (
+          typeof error === 'object' &&
+          error !== null &&
+          'code' in error &&
+          error.code === 'P2002'
+        ) {
+          // A concurrent request may have created this same provider identity.
+          user = await this.prisma.user.findUnique({
+            where: identityWhere,
+            select,
+          });
+          if (!user) throw new OAuthFlowError(`${provider}_account_exists`);
+        } else {
+          throw error;
+        }
+      }
+    }
+    if (!user.isActive) throw new OAuthFlowError('account_inactive');
+    return this.createSession(user, userAgent, ipAddress);
+  }
+
+  private async createSession(
+    user: SessionUser,
+    userAgent?: string,
+    ipAddress?: string,
+  ) {
     // Initialize session ID and calculate 7-day expiration
     const sessionId = randomUUID();
     const refreshToken = await this.tokenService.generateRefreshToken(
@@ -118,7 +229,10 @@ export class AuthService {
     });
 
     // Generate stateless access token
-    const accessToken = await this.tokenService.generateAccessToken(user.id);
+    const accessToken = await this.tokenService.generateAccessToken(
+      user.id,
+      user.tokenVersion,
+    );
 
     return {
       accessToken,
@@ -129,6 +243,7 @@ export class AuthService {
         id: user.id,
         name: user.name,
         email: user.email,
+        avatarUrl: user.avatarUrl ? `/api/avatars/${user.id}` : null,
       },
     };
   }
@@ -159,13 +274,18 @@ export class AuthService {
             id: true,
             name: true,
             email: true,
+            tokenVersion: true,
+            isActive: true,
+            avatarUrl: true,
           },
         },
       },
     });
 
     if (!session) {
-      throw new UnauthorizedException('Session not found. Please log in again.');
+      throw new UnauthorizedException(
+        'Session not found. Please log in again.',
+      );
     }
 
     if (session.revokedAt) {
@@ -173,7 +293,13 @@ export class AuthService {
     }
 
     if (session.expiresAt <= new Date()) {
-      throw new UnauthorizedException('Session has expired. Please log in again.');
+      throw new UnauthorizedException(
+        'Session has expired. Please log in again.',
+      );
+    }
+
+    if (!session.user.isActive) {
+      throw new UnauthorizedException('Your account has been deactivated.');
     }
 
     if (session.userId !== payload.sub) {
@@ -185,9 +311,36 @@ export class AuthService {
       throw new UnauthorizedException('Session verification failed.');
     }
 
-    // Refresh Token Reuse Detection
+    // Refresh Token Reuse Detection with Concurrency Grace Window
     if (session.refreshTokenHash !== presentedHash) {
-      // An old rotated token was presented - immediately revoke compromised session!
+      const now = new Date();
+      // Allow a 15-second grace window for concurrent requests from the same client
+      const isWithinGracePeriod =
+        session.lastUsedAt &&
+        now.getTime() - session.lastUsedAt.getTime() < 15000;
+
+      if (isWithinGracePeriod) {
+        const accessToken = await this.tokenService.generateAccessToken(
+          session.userId,
+          session.user.tokenVersion,
+        );
+        return {
+          accessToken,
+          refreshToken: rawRefreshToken,
+          tokenType: 'Bearer',
+          expiresIn: 900,
+          user: {
+            id: session.user.id,
+            name: session.user.name,
+            email: session.user.email,
+            avatarUrl: session.user.avatarUrl
+              ? `/api/avatars/${session.user.id}`
+              : null,
+          },
+        };
+      }
+
+      // An old rotated token was presented outside the grace window - revoke compromised session!
       await this.prisma.authSession.update({
         where: { id: session.id },
         data: { revokedAt: new Date() },
@@ -216,6 +369,7 @@ export class AuthService {
 
     const accessToken = await this.tokenService.generateAccessToken(
       session.userId,
+      session.user.tokenVersion,
     );
 
     return {
@@ -227,6 +381,9 @@ export class AuthService {
         id: session.user.id,
         name: session.user.name,
         email: session.user.email,
+        avatarUrl: session.user.avatarUrl
+          ? `/api/avatars/${session.user.id}`
+          : null,
       },
     };
   }
@@ -261,25 +418,6 @@ export class AuthService {
     });
 
     return { message: 'All active sessions revoked successfully' };
-  }
-
-  async getMe(userId: string) {
-    const user = await this.prisma.user.findUnique({
-      where: { id: userId },
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        createdAt: true,
-        updatedAt: true,
-      },
-    });
-
-    if (!user) {
-      throw new NotFoundException('User account not found');
-    }
-
-    return user;
   }
 
   async forgotPassword(email: string) {
@@ -338,7 +476,12 @@ export class AuthService {
     await this.prisma.$transaction([
       this.prisma.user.update({
         where: { id: resetRecord.userId },
-        data: { passwordHash },
+        data: {
+          passwordHash,
+          tokenVersion: {
+            increment: 1,
+          },
+        },
       }),
       this.prisma.passwordResetToken.update({
         where: { id: resetRecord.id },

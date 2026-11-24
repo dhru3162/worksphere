@@ -3,7 +3,7 @@ import { IsEmail, IsNotEmpty } from 'class-validator';
 
 export class ForgotPasswordDto {
   @ApiProperty({
-    example: 'alex.rivera@example.com',
+    example: 'john@example.com',
     description: 'Registered user email address',
   })
   @IsEmail({}, { message: 'Please provide a valid email address' })

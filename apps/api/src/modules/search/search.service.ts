@@ -29,34 +29,70 @@ export class SearchService {
   async searchTasks(
     query: string,
     limit: number,
+    userId: string,
   ): Promise<SearchTasksResponse> {
-    this.logger.log(`Searching tasks with query: ${query}`, SearchService.name);
+    this.logger.log(`Searching tasks for user ${userId}`, SearchService.name);
+
     const tasks = await this.prisma.$queryRaw<TaskSearchResult[]>`
       SELECT
-        id,
-        title,
-        description,
-        status,
-        priority,
-        "dueDate",
-        "createdAt",
+        t.id,
+        t.title,
+        t.description,
+        t.status,
+        t.priority,
+        t."dueDate",
+        t."createdAt",
         ts_rank(
           to_tsvector(
             'english',
-            coalesce(title, '') || ' ' || coalesce(description, '')
+            coalesce(t.title, '') || ' ' || coalesce(t.description, '')
           ),
           plainto_tsquery('english', ${query})
         ) AS rank
-      FROM "Task"
-      WHERE to_tsvector(
-        'english',
-        coalesce(title, '') || ' ' || coalesce(description, '')
-      )
-      @@ plainto_tsquery('english', ${query})
-      ORDER BY rank DESC, "createdAt" DESC, id DESC
+      FROM "Task" t
+      INNER JOIN "Project" p
+        ON p.id = t."projectId"
+      WHERE
+        to_tsvector(
+          'english',
+          coalesce(t.title, '') || ' ' || coalesce(t.description, '')
+        ) @@ plainto_tsquery('english', ${query})
+        AND (
+          -- Workspace owner
+          EXISTS (
+            SELECT 1
+            FROM "Workspace" w
+            WHERE w.id = p."workspaceId"
+              AND w."ownerId" = ${userId}
+          )
+
+          -- Workspace member
+          OR EXISTS (
+            SELECT 1
+            FROM "WorkspaceMember" wm
+            WHERE wm."workspaceId" = p."workspaceId"
+              AND wm."userId" = ${userId}
+          )
+
+          -- Project creator
+          OR p."createdById" = ${userId}
+
+          -- Project member
+          OR EXISTS (
+            SELECT 1
+            FROM "ProjectMember" pm
+            WHERE pm."projectId" = p.id
+              AND pm."userId" = ${userId}
+          )
+        )
+      ORDER BY rank DESC, t."createdAt" DESC, t.id DESC
       LIMIT ${limit};
     `;
-    this.logger.log(`Found ${tasks.length} matching tasks`, SearchService.name);
+
+    this.logger.log(
+      `Found ${tasks.length} accessible matching tasks`,
+      SearchService.name,
+    );
 
     return {
       query,

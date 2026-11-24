@@ -8,6 +8,7 @@ import { AuthenticatedUser } from '../../../common/interfaces/authenticated-user
 interface JwtPayload {
   sub: string;
   type?: string;
+  tokenVersion: number;
   iat?: number;
   exp?: number;
 }
@@ -37,11 +38,23 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
         name: true,
         email: true,
         createdAt: true,
+        tokenVersion: true,
+        isActive: true,
       },
     });
 
     if (!user) {
       throw new UnauthorizedException('User account no longer exists');
+    }
+
+    if (!user.isActive) {
+      throw new UnauthorizedException('Your account has been deactivated.');
+    }
+
+    if (payload.tokenVersion !== user.tokenVersion) {
+      throw new UnauthorizedException(
+        'Access token has been invalidated. Please log in again.',
+      );
     }
 
     return {

@@ -1,95 +1,81 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 
 type Theme = 'light' | 'dark' | 'system';
+type ResolvedTheme = 'light' | 'dark';
+const THEME_STORAGE_KEY = 'worksphere_theme';
 
 interface ThemeContextType {
   theme: Theme;
-  resolvedTheme: 'light' | 'dark';
+  resolvedTheme: ResolvedTheme;
   setTheme: (theme: Theme) => void;
   toggleTheme: () => void;
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
+const isTheme = (value: string | null): value is Theme => value === 'light' || value === 'dark' || value === 'system';
+
+function applyTheme(theme: Theme): ResolvedTheme {
+  const resolved = theme === 'system'
+    ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+    : theme;
+  document.documentElement.classList.toggle('dark', resolved === 'dark');
+  return resolved;
+}
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>('system');
-  const [resolvedTheme, setResolvedTheme] = useState<'light' | 'dark'>('light');
-  const [mounted, setMounted] = useState(false);
+  const [theme, setThemeState] = useState<Theme>('dark');
+  const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>('dark');
 
-  useEffect(() => {
-    setMounted(true);
-    const savedTheme = localStorage.getItem('worksphere_theme') as Theme | null;
-    const initialTheme: Theme =
-      savedTheme && ['light', 'dark', 'system'].includes(savedTheme)
-        ? savedTheme
-        : 'system';
-
-    setThemeState(initialTheme);
-
-    const isDark =
-      initialTheme === 'dark' ||
-      (initialTheme === 'system' &&
-        window.matchMedia('(prefers-color-scheme: dark)').matches);
-
-    setResolvedTheme(isDark ? 'dark' : 'light');
+  const updateTheme = useCallback((next: Theme) => {
+    // Apply DOM tokens synchronously so the View Transition captures the new palette.
+    setResolvedTheme(applyTheme(next));
+    setThemeState(next);
   }, []);
 
   useEffect(() => {
-    if (!mounted) return;
-
-    const root = document.documentElement;
-
-    const applyTheme = () => {
-      let isDark = false;
-      if (theme === 'system') {
-        isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      } else {
-        isDark = theme === 'dark';
-      }
-
-      setResolvedTheme(isDark ? 'dark' : 'light');
-      if (isDark) {
-        root.classList.add('dark');
-      } else {
-        root.classList.remove('dark');
+    let initial: Theme = 'dark';
+    try {
+      const saved = localStorage.getItem(THEME_STORAGE_KEY);
+      if (isTheme(saved)) initial = saved;
+    } catch {
+      // Theme switching still works when storage is unavailable.
+    }
+    updateTheme(initial);
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === THEME_STORAGE_KEY || event.key === null) {
+        updateTheme(isTheme(event.newValue) ? event.newValue : 'dark');
       }
     };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [updateTheme]);
 
-    applyTheme();
+  useEffect(() => {
+    if (theme !== 'system') return;
+    const query = window.matchMedia('(prefers-color-scheme: dark)');
+    const sync = () => setResolvedTheme(applyTheme('system'));
+    query.addEventListener('change', sync);
+    return () => query.removeEventListener('change', sync);
+  }, [theme]);
 
-    if (theme === 'system') {
-      const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-      const listener = () => applyTheme();
-      mediaQuery.addEventListener('change', listener);
-      return () => mediaQuery.removeEventListener('change', listener);
+  const setTheme = useCallback((next: Theme) => {
+    updateTheme(next);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, next);
+    } catch {
+      // Keep the in-memory preference even if persistence is restricted.
     }
-  }, [theme, mounted]);
+  }, [updateTheme]);
 
-  const setTheme = (newTheme: Theme) => {
-    setThemeState(newTheme);
-    localStorage.setItem('worksphere_theme', newTheme);
-  };
+  const toggleTheme = () => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark');
 
-  const toggleTheme = () => {
-    const next = resolvedTheme === 'dark' ? 'light' : 'dark';
-    setTheme(next);
-  };
-
-  return (
-    <ThemeContext.Provider
-      value={{ theme, resolvedTheme, setTheme, toggleTheme }}
-    >
-      {children}
-    </ThemeContext.Provider>
-  );
+  return <ThemeContext.Provider value={{ theme, resolvedTheme, setTheme, toggleTheme }}>{children}</ThemeContext.Provider>;
 }
 
 export function useTheme() {
   const context = useContext(ThemeContext);
-  if (!context) {
-    throw new Error('useTheme must be used within a ThemeProvider');
-  }
+  if (!context) throw new Error('useTheme must be used within a ThemeProvider');
   return context;
 }

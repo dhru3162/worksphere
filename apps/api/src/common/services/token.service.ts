@@ -12,9 +12,9 @@ export interface RefreshTokenPayload {
 
 export interface AccessTokenPayload {
   sub: string;
+  tokenVersion: number;
   type: 'access';
 }
-
 @Injectable()
 export class TokenService {
   constructor(
@@ -22,14 +22,21 @@ export class TokenService {
     private readonly configService: ConfigService,
   ) {}
 
-  async generateAccessToken(userId: string): Promise<string> {
+  async generateAccessToken(
+    userId: string,
+    tokenVersion: number,
+  ): Promise<string> {
     return this.jwtService.signAsync({
       sub: userId,
+      tokenVersion,
       type: 'access',
     });
   }
 
-  async generateRefreshToken(userId: string, sessionId: string): Promise<string> {
+  async generateRefreshToken(
+    userId: string,
+    sessionId: string,
+  ): Promise<string> {
     const expiresIn =
       this.configService.get<string>('JWT_REFRESH_EXPIRES_IN') ?? '7d';
     return this.jwtService.signAsync(

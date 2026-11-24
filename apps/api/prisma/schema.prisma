@@ -46,9 +46,16 @@ model User {
   name         String
   email        String   @unique
   passwordHash String
+  googleId     String?  @unique
+  githubId     String?  @unique
+  tokenVersion Int      @default(0)
+  isActive     Boolean  @default(true)
+  bio          String?  @db.VarChar(500)
+  avatarUrl    String?  @db.VarChar(2048)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
+  pendingEmailChange  PendingEmailChange?
   ownedWorkspaces     Workspace[]          @relation("WorkspaceOwner")
   memberships         WorkspaceMember[]
   createdProjects     Project[]            @relation("ProjectCreator")
@@ -210,4 +217,19 @@ model PasswordResetToken {
 
   @@index([userId, expiresAt])
   @@index([tokenHash])
+}
+
+model PendingEmailChange {
+  id        String    @id @default(uuid())
+  userId    String    @unique
+  newEmail  String    @unique
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
 }

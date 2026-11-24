@@ -6,6 +6,7 @@ import {
   HttpStatus,
   Injectable,
 } from '@nestjs/common';
+import { STATUS_CODES } from 'node:http';
 
 import { Request, Response } from 'express';
 
@@ -32,19 +33,29 @@ export class HttpExceptionFilter implements ExceptionFilter {
 
     if (exception instanceof HttpException) {
       statusCode = exception.getStatus();
+      error =
+        STATUS_CODES[statusCode] ?? exception.name.replace(/Exception$/, '');
 
       const exceptionResponse = exception.getResponse();
 
       if (typeof exceptionResponse === 'string') {
         message = exceptionResponse;
-      } else if (typeof exceptionResponse === 'object') {
+      } else if (
+        typeof exceptionResponse === 'object' &&
+        exceptionResponse !== null
+      ) {
         const exceptionMessage = exceptionResponse as {
           message?: string | string[];
           error?: string;
         };
 
-        message = exceptionMessage.message ?? message;
-        error = exceptionMessage.error ?? error;
+        if (exceptionMessage.message !== undefined) {
+          message = exceptionMessage.message;
+        }
+
+        if (exceptionMessage.error !== undefined) {
+          error = exceptionMessage.error;
+        }
       }
     }
 

@@ -20,7 +20,9 @@ export class PrismaService
       connectionString: configService.getOrThrow<string>('DATABASE_URL'),
     });
 
-    super({ adapter });
+    // Provider identifiers are internal and must not leak through default user results.
+    // Explicit Google lookups still require the forward identity migration.
+    super({ adapter, omit: { user: { googleId: true, githubId: true } } });
   }
 
   async onModuleInit() {

@@ -9,10 +9,13 @@ import {
   ApiTags,
   getSchemaPath,
 } from '@nestjs/swagger';
+
 import { SearchService } from './search.service.js';
 import { SearchQueryDto } from './dto/search-query.dto.js';
 import { ApiErrorResponseDto } from '../../common/dto/api-error-response.dto.js';
 import { ApiResponseDto } from '../../common/dto/api-response.dto.js';
+import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
+import type { AuthenticatedUser } from '../../common/interfaces/authenticated-user.interface.js';
 
 @ApiTags('Search')
 @Controller('search')
@@ -22,7 +25,8 @@ export class SearchController {
   @Get('tasks')
   @ApiOperation({
     summary: 'Search tasks',
-    description: 'Search tasks using PostgreSQL Full Text Search.',
+    description:
+      'Search tasks using PostgreSQL Full Text Search within accessible workspaces and projects.',
   })
   @ApiQuery({
     name: 'q',
@@ -71,7 +75,10 @@ export class SearchController {
     type: ApiErrorResponseDto,
     description: 'Internal server error.',
   })
-  async searchTasks(@Query() queryDto: SearchQueryDto) {
-    return this.searchService.searchTasks(queryDto.q, queryDto.limit);
+  async searchTasks(
+    @Query() queryDto: SearchQueryDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.searchService.searchTasks(queryDto.q, queryDto.limit, user.id);
   }
 }

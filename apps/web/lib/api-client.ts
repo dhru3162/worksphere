@@ -1,25 +1,62 @@
 import type { ApiResponse, ApiErrorResponse, AuthResponseData } from '../types/auth';
+import { markServerOffline, markServerOnline } from './server-status';
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
 
 let inMemoryAccessToken: string | null = null;
-let isRefreshing = false;
-let failedQueue: Array<{
-  resolve: (token: string) => void;
-  reject: (error: unknown) => void;
-}> = [];
+let refreshPromise: Promise<string> | null = null;
 
-const processQueue = (error: unknown, token: string | null = null) => {
-  failedQueue.forEach((promise) => {
-    if (error) {
-      promise.reject(error);
-    } else if (token) {
-      promise.resolve(token);
+export async function refreshAccessToken(): Promise<string> {
+  if (refreshPromise) {
+    return refreshPromise;
+  }
+
+  refreshPromise = (async () => {
+    try {
+      const refreshRes = await fetch(`${API_BASE_URL}/auth/refresh`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+      });
+
+      if (!refreshRes.ok) {
+        if (refreshRes.status === 401 || refreshRes.status === 403) {
+          setAccessToken(null);
+          if (typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent('worksphere:session-expired'));
+          }
+          throw new ApiError('Session expired. Please log in again.', 401);
+        }
+
+        if (refreshRes.status >= 502 || refreshRes.status === 0) {
+          markServerOffline();
+          throw new ApiError('Server unreachable while refreshing token', refreshRes.status);
+        }
+
+        throw new ApiError('Failed to refresh token', refreshRes.status);
+      }
+
+      const refreshData =
+        (await refreshRes.json()) as ApiResponse<AuthResponseData>;
+      const newAccessToken = refreshData.data.accessToken;
+
+      setAccessToken(newAccessToken);
+      markServerOnline();
+      return newAccessToken;
+    } catch (refreshErr) {
+      if (refreshErr instanceof ApiError) {
+        throw refreshErr;
+      }
+      markServerOffline();
+      throw new ApiError('Server cannot be reached', 0);
+    } finally {
+      refreshPromise = null;
     }
-  });
-  failedQueue = [];
-};
+  })();
+
+  return refreshPromise;
+}
 
 export const setAccessToken = (token: string | null) => {
   inMemoryAccessToken = token;
@@ -50,7 +87,9 @@ export async function apiClient<T>(
   const url = `${API_BASE_URL}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
 
   const headers = new Headers(options.headers || {});
-  headers.set('Content-Type', 'application/json');
+  if (!(options.body instanceof FormData)) {
+    headers.set('Content-Type', 'application/json');
+  }
 
   if (!options.skipAuth && inMemoryAccessToken) {
     headers.set('Authorization', `Bearer ${inMemoryAccessToken}`);
@@ -63,9 +102,9 @@ export async function apiClient<T>(
   };
 
   try {
-    const response = await fetch(url, config);
+    let response = await fetch(url, config);
 
-    // If 401 Unauthorized and not a public/refresh endpoint, attempt refresh
+    // If 401 Unauthorized and not a public/refresh endpoint, attempt refresh and retry
     if (
       response.status === 401 &&
       !options.skipAuth &&
@@ -73,52 +112,13 @@ export async function apiClient<T>(
       !endpoint.includes('/auth/refresh') &&
       !endpoint.includes('/auth/register')
     ) {
-      if (isRefreshing) {
-        return new Promise<T>((resolve, reject) => {
-          failedQueue.push({
-            resolve: (newToken: string) => {
-              headers.set('Authorization', `Bearer ${newToken}`);
-              fetch(url, { ...config, headers })
-                .then((res) => res.json())
-                .then((json: ApiResponse<T>) => resolve(json.data))
-                .catch(reject);
-            },
-            reject,
-          });
-        });
-      }
+      const newAccessToken = await refreshAccessToken();
+      headers.set('Authorization', `Bearer ${newAccessToken}`);
+      response = await fetch(url, { ...config, headers });
+    }
 
-      isRefreshing = true;
-
-      try {
-        const refreshRes = await fetch(`${API_BASE_URL}/auth/refresh`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
-        });
-
-        if (!refreshRes.ok) {
-          throw new Error('Refresh token expired or invalid');
-        }
-
-        const refreshData =
-          (await refreshRes.json()) as ApiResponse<AuthResponseData>;
-        const newAccessToken = refreshData.data.accessToken;
-
-        setAccessToken(newAccessToken);
-        processQueue(null, newAccessToken);
-        isRefreshing = false;
-
-        headers.set('Authorization', `Bearer ${newAccessToken}`);
-        const retryRes = await fetch(url, { ...config, headers });
-        const retryJson = (await retryRes.json()) as ApiResponse<T>;
-        return retryJson.data;
-      } catch (refreshErr) {
-        processQueue(refreshErr, null);
-        isRefreshing = false;
-        setAccessToken(null);
-        throw new ApiError('Session expired. Please log in again.', 401);
-      }
+    if (response.ok) {
+      markServerOnline();
     }
 
     const json = await response.json();
@@ -136,10 +136,84 @@ export async function apiClient<T>(
     return envelope.data;
   } catch (error) {
     if (error instanceof ApiError) {
+      if (error.statusCode === 0 || error.statusCode >= 502) {
+        markServerOffline();
+      }
       throw error;
     }
+    markServerOffline();
     throw new ApiError(
-      error instanceof Error ? error.message : 'Network error occurred',
+      error instanceof Error ? error.message : 'Server cannot be reached',
+      0,
+    );
+  }
+}
+
+export async function apiClientBlob(
+  endpoint: string,
+  options: RequestOptions = {},
+): Promise<Blob> {
+  const url = `${API_BASE_URL}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
+
+  const headers = new Headers(options.headers || {});
+
+  if (!options.skipAuth && inMemoryAccessToken) {
+    headers.set('Authorization', `Bearer ${inMemoryAccessToken}`);
+  }
+
+  const config: RequestInit = {
+    ...options,
+    headers,
+    credentials: 'include', // Ensure HttpOnly cookies are attached
+  };
+
+  try {
+    let response = await fetch(url, config);
+
+    // If 401 Unauthorized and not a public/refresh endpoint, attempt refresh and retry
+    if (
+      response.status === 401 &&
+      !options.skipAuth &&
+      !endpoint.includes('/auth/login') &&
+      !endpoint.includes('/auth/refresh') &&
+      !endpoint.includes('/auth/register')
+    ) {
+      const newAccessToken = await refreshAccessToken();
+      headers.set('Authorization', `Bearer ${newAccessToken}`);
+      response = await fetch(url, { ...config, headers });
+    }
+
+    if (response.ok) {
+      markServerOnline();
+    }
+
+    if (!response.ok) {
+      let errorMessage = 'Request failed';
+      let details: unknown = undefined;
+      try {
+        const errJson = (await response.json()) as ApiErrorResponse;
+        if (errJson && errJson.message) {
+          errorMessage = errJson.message;
+          details = errJson.details;
+        }
+      } catch {
+        // Fallback for non-JSON error bodies
+      }
+
+      throw new ApiError(errorMessage, response.status, details);
+    }
+
+    return await response.blob();
+  } catch (error) {
+    if (error instanceof ApiError) {
+      if (error.statusCode === 0 || error.statusCode >= 502) {
+        markServerOffline();
+      }
+      throw error;
+    }
+    markServerOffline();
+    throw new ApiError(
+      error instanceof Error ? error.message : 'Server cannot be reached',
       0,
     );
   }

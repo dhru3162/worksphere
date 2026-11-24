@@ -1,12 +1,12 @@
 import {
   Body,
   Controller,
-  Get,
   HttpCode,
   HttpStatus,
   Post,
   Req,
   Res,
+  UnauthorizedException,
 } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
@@ -25,19 +25,12 @@ import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import { ForgotPasswordDto } from './dto/forgot-password.dto.js';
 import { ResetPasswordDto } from './dto/reset-password.dto.js';
+import { getRefreshTokenCookieOptions } from './auth-cookie.util.js';
 
 import { Public } from '../../common/decorators/public.decorator.js';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
 import { ResponseMessage } from '../../common/decorators/response-message.decorator.js';
 import type { AuthenticatedUser } from '../../common/interfaces/authenticated-user.interface.js';
-
-const getRefreshTokenCookieOptions = () => ({
-  httpOnly: true,
-  secure: process.env.NODE_ENV === 'production',
-  sameSite: 'lax' as const,
-  path: '/',
-  maxAge: 7 * 24 * 60 * 60 * 1000,
-});
 
 @ApiTags('Authentication')
 @Controller('auth')
@@ -127,8 +120,10 @@ export class AuthController {
         user: result.user,
       };
     } catch (error) {
-      // Clear cookie on refresh failure
-      res.clearCookie('refreshToken', { path: '/' });
+      // Clear cookie only on actual authentication failure, preserving session on network/server hiccups
+      if (error instanceof UnauthorizedException) {
+        res.clearCookie('refreshToken', { path: '/' });
+      }
       throw error;
     }
   }
@@ -142,10 +137,7 @@ export class AuthController {
     description: 'Revokes the current session and clears the refresh cookie.',
   })
   @ApiOkResponse({ description: 'Logged out successfully.' })
-  async logout(
-    @Req() req: Request,
-    @Res({ passthrough: true }) res: Response,
-  ) {
+  async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
     const rawRefreshToken = req.cookies?.['refreshToken'];
     res.clearCookie('refreshToken', { path: '/' });
     return this.authService.logout(rawRefreshToken);
@@ -167,20 +159,6 @@ export class AuthController {
   ) {
     res.clearCookie('refreshToken', { path: '/' });
     return this.authService.logoutAll(user.id);
-  }
-
-  @ApiBearerAuth()
-  @Get('me')
-  @HttpCode(HttpStatus.OK)
-  @ResponseMessage('User profile retrieved successfully')
-  @ApiOperation({
-    summary: 'Get current authenticated user',
-    description: 'Returns profile details of the authenticated user.',
-  })
-  @ApiOkResponse({ description: 'User profile retrieved successfully.' })
-  @ApiUnauthorizedResponse({ description: 'Unauthorized request.' })
-  getMe(@CurrentUser() user: AuthenticatedUser) {
-    return this.authService.getMe(user.id);
   }
 
   @Public()

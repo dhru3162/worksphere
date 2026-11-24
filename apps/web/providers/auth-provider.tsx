@@ -2,7 +2,8 @@
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { apiClient, setAccessToken } from '../lib/api-client';
+import { apiClient, refreshAccessToken, setAccessToken, ApiError } from '../lib/api-client';
+import { subscribeServerStatus, getServerOfflineState } from '../lib/server-status';
 import type { User, AuthResponseData } from '../types/auth';
 import { notify } from '../components/ui/toast-provider';
 
@@ -10,6 +11,7 @@ interface AuthContextType {
   user: User | null;
   isAuthenticated: boolean;
   isLoading: boolean;
+  isServerReachable: boolean;
   login: (email: string, password: string) => Promise<void>;
   register: (name: string, email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
@@ -17,6 +19,9 @@ interface AuthContextType {
   forgotPassword: (email: string) => Promise<string>;
   resetPassword: (token: string, newPassword: string) => Promise<string>;
   refreshSession: () => Promise<boolean>;
+  refreshProfile: () => Promise<User | null>;
+  updateUser: (updatedFields: Partial<User>) => void;
+  clearAuth: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -24,20 +29,20 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isServerReachable, setIsServerReachable] = useState(!getServerOfflineState());
   const router = useRouter();
 
   const refreshSession = async (): Promise<boolean> => {
     try {
-      const data = await apiClient<AuthResponseData>('/auth/refresh', {
-        method: 'POST',
-        skipAuth: true,
-      });
-      setAccessToken(data.accessToken);
-      setUser(data.user);
+      await refreshAccessToken();
+      const me = await apiClient<User>('/users/me');
+      setUser(me);
       return true;
-    } catch {
-      setAccessToken(null);
-      setUser(null);
+    } catch (err: unknown) {
+      if (err instanceof ApiError && err.statusCode === 401) {
+        setAccessToken(null);
+        setUser(null);
+      }
       return false;
     }
   };
@@ -47,6 +52,28 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     refreshSession().finally(() => {
       setIsLoading(false);
     });
+
+    const unsubscribeServerStatus = subscribeServerStatus((offline) => {
+      setIsServerReachable(!offline);
+    });
+
+    const handleServerOnline = () => {
+      refreshSession();
+    };
+
+    const handleSessionExpired = () => {
+      setAccessToken(null);
+      setUser(null);
+    };
+
+    window.addEventListener('worksphere:server-online', handleServerOnline);
+    window.addEventListener('worksphere:session-expired', handleSessionExpired);
+
+    return () => {
+      unsubscribeServerStatus();
+      window.removeEventListener('worksphere:server-online', handleServerOnline);
+      window.removeEventListener('worksphere:session-expired', handleSessionExpired);
+    };
   }, []);
 
   const login = async (email: string, password: string) => {
@@ -178,12 +205,32 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const refreshProfile = async (): Promise<User | null> => {
+    try {
+      const data = await apiClient<User>('/users/me');
+      setUser((prev) => (prev ? { ...prev, ...data } : data));
+      return data;
+    } catch {
+      return null;
+    }
+  };
+
+  const updateUser = (updatedFields: Partial<User>) => {
+    setUser((prev) => (prev ? { ...prev, ...updatedFields } : null));
+  };
+
+  const clearAuth = () => {
+    setAccessToken(null);
+    setUser(null);
+  };
+
   return (
     <AuthContext.Provider
       value={{
         user,
         isAuthenticated: !!user,
         isLoading,
+        isServerReachable,
         login,
         register,
         logout,
@@ -191,6 +238,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         forgotPassword,
         resetPassword,
         refreshSession,
+        refreshProfile,
+        updateUser,
+        clearAuth,
       }}
     >
       {children}

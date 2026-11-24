@@ -20,6 +20,8 @@ import { AuthModule } from './modules/auth/auth.module.js';
 import { JwtAuthGuard } from './modules/auth/guards/jwt-auth.guard.js';
 import { RolesGuard } from './common/guards/roles.guard.js';
 import { PermissionsGuard } from './common/guards/permissions.guard.js';
+import { UsersModule } from './modules/users/users.module.js';
+import { WorkspacesModule } from './modules/workspaces/workspaces.module.js';
 
 @Module({
   imports: [
@@ -33,6 +35,8 @@ import { PermissionsGuard } from './common/guards/permissions.guard.js';
     SearchModule,
     CommonModule,
     AuthModule,
+    UsersModule,
+    WorkspacesModule,
   ],
   controllers: [AppController],
   providers: [
