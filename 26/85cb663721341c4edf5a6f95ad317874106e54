@@ -1,0 +1,335 @@
+apps/web/app/(dashboard)/users/page.tsx
+  h_5bef78a22fa1fe 1-254
+apps/web/components/auth/github-auth-button.tsx
+  s_aeac217eb7d1ea::t_4daab84c5a0c47 3,7,17,29-30,32-36,41,46,48
+  s_aeac217eb7d1ea::t_1ebcf09690c38d 1-2,4-6,8,16,18,23-28,31,42-45,47,49,55-68,76-78
+  s_aeac217eb7d1ea::t_4e5e6a064ebed8 9-15,19-22,37-40,50-54,69-75
+apps/web/lib/auth-config.ts
+  s_aeac217eb7d1ea::t_1ebcf09690c38d 1-47
+apps/api/src/common/services/email.service.ts
+  h_5bef78a22fa1fe 2-3,8,10-48,51,53-89,91-149
+  h_5bef78a22fa1fe 49-50,52,90
+apps/web/app/layout.tsx
+  s_aeac217eb7d1ea::t_69d558f9492e63 31,33-43,51,57-58
+  s_aeac217eb7d1ea::t_e5b80d26596d59 6,8,22,59,68-71
+apps/web/components/auth/auth-route-stage.tsx
+  s_aeac217eb7d1ea::t_3c5fcaf95f7e03 3,5,9-17,22-25,30-42
+  s_aeac217eb7d1ea::t_1ebcf09690c38d 1-2,4,6-8,43,50-52
+  s_aeac217eb7d1ea::t_9a3dc395750a00 18-21,44-49,53
+  s_aeac217eb7d1ea::t_e8206e0eb416cd 26-29
+apps/api/src/modules/users/dto/search-users.dto.ts
+  h_5bef78a22fa1fe 1-47
+apps/web/components/auth/auth-navigation.tsx
+  s_aeac217eb7d1ea::t_3c5fcaf95f7e03 1-2,12-18,20-32,35-48,58-62,76,83,108,114-115
+  s_aeac217eb7d1ea::t_9a3dc395750a00 3-11,33-34,49-57,63-75,77-82,84-107,109-113,116-121
+  s_aeac217eb7d1ea::t_f63a8d2ea93695 19
+apps/api/src/app.service.ts
+  h_5bef78a22fa1fe 1-5,7-19,23-79
+  h_5bef78a22fa1fe 6
+apps/web/components/ui/server-offline-modal.tsx
+  h_5bef78a22fa1fe 1-113
+apps/api/src/modules/auth/dto/oauth-start.dto.ts
+  s_aeac217eb7d1ea::t_dd92ead6fd7d9c 1-10
+apps/api/src/modules/search/search.service.ts
+  h_5bef78a22fa1fe 32,34-35,38-44,48,52-88,91,93-94
+  h_5bef78a22fa1fe 92,95
+apps/web/app/(auth)/register/page.tsx
+  s_aeac217eb7d1ea::t_e61dad54c8a29d 1-9
+apps/web/components/auth/auth-background.tsx
+  s_aeac217eb7d1ea::t_1ebcf09690c38d 1-623,625-628,630-635
+  s_aeac217eb7d1ea::t_4717fff3ccf2a5 624,629
+apps/api/src/modules/auth/strategies/jwt.strategy.ts
+  h_5bef78a22fa1fe 11,41-42,50-57
+  h_5bef78a22fa1fe 58-59
+apps/api/src/app.module.ts
+  h_5bef78a22fa1fe 23,38
+  h_5bef78a22fa1fe 24,39
+apps/web/app/(dashboard)/settings/layout.tsx
+  h_5bef78a22fa1fe 1-76
+apps/api/src/modules/users/dto/update-profile.dto.ts
+  h_5bef78a22fa1fe 1-26
+apps/api/.gitignore
+  s_aeac217eb7d1ea::t_5bf11a4744b02a 7
+apps/api/src/infrastructure/storage/storage.service.ts
+  h_5bef78a22fa1fe 1-174
+apps/api/src/infrastructure/storage/storage.module.ts
+  h_5bef78a22fa1fe 1-8
+apps/api/src/database/prisma/prisma.service.ts
+  s_aeac217eb7d1ea::t_1bf97ed82234da 23-24
+  s_aeac217eb7d1ea::t_4ef1cfc0901891 25
+.gitignore
+  h_5bef78a22fa1fe 41-42
+apps/api/src/modules/auth/auth.service.ts
+  s_aeac217eb7d1ea::t_dee528d51c4924 148-153,157,161-162,165,169-171,174-176,178-179,183-188,190,192-193,204-208,288,298
+  h_5bef78a22fa1fe 95-97,114-115,199,203,233-234,246,277-279,287,297,299-302,314,316-343,372,384-386,480-483
+  s_aeac217eb7d1ea::t_4ef1cfc0901891 127-131,133-137,140-146,156,168,177,189,191,235
+  s_aeac217eb7d1ea::t_5bf11a4744b02a 14,21-27,116-121,124-126,147,154-155,158-160,163,167,172-173,180-182,195-198,201-202
+  s_aeac217eb7d1ea::t_dd92ead6fd7d9c 15-19,122-123,138-139,164,166,194,200
+  s_aeac217eb7d1ea::t_9ca430eecdbe4c 20,132,232,286,296,479,484
+apps/api/src/app.controller.spec.ts
+  h_5bef78a22fa1fe 17-21
+apps/web/app/globals.css
+  s_aeac217eb7d1ea::t_8a73c96c96eeac 1072-1073,1086-1095,1098
+  s_aeac217eb7d1ea::t_9a3dc395750a00 211-213,218-225,228-235,239-261,269-274,303-318,321-323,325,1054-1059,1064-1066
+  s_aeac217eb7d1ea::t_1ebcf09690c38d 2,6-27,48,50-82,84-104,106-108,112-144,158-163,193-203,207,210,290,320,324,326-429,431-437,439-446,448-460,462-464,466-471,473-487,489-491,493-498,500-512,514-520,522-527,529-534,536-546,548-550,552-554,556-561,563-570,572-583,585-587,589-591,593-595,597-600,602-605,607-611,613-631,633-987,989-991,993-997,999-1002,1004-1017,1019-1053,1060-1063,1067-1068,1070-1071,1074-1085,1096-1097,1099-1116,1118-1122,1124-1128,1130-1132,1134-1143,1145-1162,1164-1166,1168-1177,1179-1186,1188-1197,1199-1201,1203-1208,1210-1217,1219-1225,1227-1229,1231-1238,1240-1246,1248-1252,1254-1258,1260-1264,1266-1270,1272-1277,1279,1281,1283-1285,1287-1295,1299-1300,1303-1310,1313-1314,1317-1320,1323-1326,1329-1335,1337-1338,1340-1347,1349-1352,1354-1358,1360-1369,1371-1380,1382-1391,1393-1396,1399-1406,1409,1411-1413,1415-1419,1421-1428,1430-1432,1434-1439,1441-1447,1449-1458,1460-1468,1470-1476,1478-1482,1484-1489,1491-1495,1497-1501,1503-1505,1507-1510,1512-1516
+  h_5bef78a22fa1fe 237,319,430,438,447,461,465,472,488,492,499,513,521,528,535,547,551,555,562,571,584,588,592,596,601,606,612,632,988,992,998,1003,1018,1069,1117,1123,1129,1133,1144,1163,1167,1178,1187,1198,1202,1209,1218,1226,1230,1239,1247,1253,1259,1265,1271,1278,1282,1286,1336,1348,1353,1359,1370,1381,1392,1414,1420,1429,1433,1440,1448,1459,1469,1477,1483,1490,1496,1502,1506,1511
+  s_aeac217eb7d1ea::t_f63a8d2ea93695 204-206,208-209,214-217,226-227,236,238,262-268,275-289,291-302
+packages/ui/src/input.tsx
+  s_aeac217eb7d1ea::t_db427865cfc1f4 1-10
+apps/web/components/theme/theme-provider.tsx
+  s_aeac217eb7d1ea::t_69d558f9492e63 28-29,31-34,38-48
+  s_aeac217eb7d1ea::t_c8b77a2d1b3a50 3,6-7,11,17-25,51-53,55-68,70,72,74,79
+apps/web/app/(dashboard)/users/[id]/page.tsx
+  h_5bef78a22fa1fe 1-191
+apps/api/src/modules/auth/oauth.types.ts
+  s_aeac217eb7d1ea::t_4ef1cfc0901891 1-17
+apps/api/src/common/services/token.service.ts
+  h_5bef78a22fa1fe 15,26-27,31,38
+  h_5bef78a22fa1fe 25,28,36-37,39
+apps/api/src/modules/auth/auth-cookie.util.ts
+  s_aeac217eb7d1ea::t_6ab776c9214e98 1-3,5-19,25
+  s_aeac217eb7d1ea::t_4ef1cfc0901891 4,20-24
+apps/web/app/(auth)/login/page.tsx
+  s_aeac217eb7d1ea::t_d6781616e15904 1-12
+apps/api/test/app.e2e-spec.ts
+  h_5bef78a22fa1fe 10,19,21,25-26,28
+  h_5bef78a22fa1fe 22,27
+apps/web/.env.example
+  s_aeac217eb7d1ea::t_d5b71ed5a09ffb 12-15
+  s_aeac217eb7d1ea::t_375479989f8d2c 8,11
+  s_aeac217eb7d1ea::t_f5db02a0f38c9f 16-18
+apps/web/components/auth/auth-route-link.tsx
+  s_aeac217eb7d1ea::t_1ebcf09690c38d 1-3,6,11-14,17,30,32-33
+  s_aeac217eb7d1ea::t_9a3dc395750a00 7-10,18-29,34
+  s_aeac217eb7d1ea::t_3c5fcaf95f7e03 4-5,15-16,31
+apps/web/lib/api-client.ts
+  h_5bef78a22fa1fe 2,8-54,56-59,90-92,105,107,115-118,120-121,139-206,209-211,214,216
+  h_5bef78a22fa1fe 207-208
+apps/web/components/auth/google-auth-button.tsx
+  s_aeac217eb7d1ea::t_4e5e6a064ebed8 14-17,22-25,42-45,56-60,84-90
+  s_aeac217eb7d1ea::t_4daab84c5a0c47 3,7,11,19,34-35,37-41,46,52,54
+  s_aeac217eb7d1ea::t_6b2d5e2af2e141 1-2,4-6,8-10,12-13,18,20-21,26-33,36,47-49,65,82-83,91-93
+  s_aeac217eb7d1ea::t_bb7e5cda87f6e7 50-51,53,55,61-64,66-81
+apps/api/src/modules/auth/google-auth.types.ts
+  s_aeac217eb7d1ea::t_4ef1cfc0901891 1-6
+apps/web/app/(auth)/template.tsx
+  s_aeac217eb7d1ea::t_1ebcf09690c38d 1-10
+apps/web/components/auth/oauth-feedback-provider.tsx
+  s_aeac217eb7d1ea::t_4e5e6a064ebed8 3-12,26-29,31-33,35-43,48-51,62-65
+  s_aeac217eb7d1ea::t_4daab84c5a0c47 1-2,13-25,30,34,44-47,52-61,66-78
+apps/api/src/modules/auth/auth.module.ts
+  s_aeac217eb7d1ea::t_daf6d3fe901822 14-16,38,46-47
+  s_aeac217eb7d1ea::t_6ab776c9214e98 12-13,45,48-50,60
+  s_aeac217eb7d1ea::t_1b9af000ad2354 17,57
+  s_aeac217eb7d1ea::t_dee528d51c4924 18-21,51-54,58-59
+  s_aeac217eb7d1ea::t_375479989f8d2c 55-56
+apps/web/components/auth/rotating-headline.tsx
+  s_aeac217eb7d1ea::t_e43f59202d2ca0 28-33,44-52,70-71,75-80
+  s_aeac217eb7d1ea::t_7b1b4fc3c40e50 1-27,34-43,53-69,72-74,81-94
+apps/api/src/modules/users/dto/deactivate-account.dto.ts
+  h_5bef78a22fa1fe 1-8
+apps/web/providers/auth-provider.tsx
+  h_5bef78a22fa1fe 5-6,14,22-24,32,37-39,41-42,45,55-76,208-214,216-224,233,241-243
+  h_5bef78a22fa1fe 43-44,215,225-226
+apps/api/package.json
+  s_aeac217eb7d1ea::t_4c1621bdf1bea3 26-27,42-43,47,61,63
+apps/api/src/modules/users/users.controller.ts
+  h_5bef78a22fa1fe 1-145
+apps/api/src/modules/search/search.controller.ts
+  h_5bef78a22fa1fe 12,17-18,28-29,78-82
+apps/api/tsconfig.json
+  h_5bef78a22fa1fe 23
+apps/api/src/modules/auth/google-auth.controller.ts
+  s_aeac217eb7d1ea::t_6ab776c9214e98 1-19,29-32,38-43,53-64,73,79-82
+  s_aeac217eb7d1ea::t_dee528d51c4924 20-28,33-37,44-52,65-72,74-78
+apps/web/components/auth/register-screen.tsx
+  s_aeac217eb7d1ea::t_4daab84c5a0c47 12-13,21,106,108
+  s_aeac217eb7d1ea::t_4e5e6a064ebed8 92-99
+  s_aeac217eb7d1ea::t_f63a8d2ea93695 71,78
+  s_aeac217eb7d1ea::t_1ebcf09690c38d 1-11,14-20,22-70,72-76,79-90,100-105,107,109-290,296-328
+  s_aeac217eb7d1ea::t_9a3dc395750a00 77,291-295
+  s_aeac217eb7d1ea::t_81287db0ec7743 91
+apps/api/src/modules/workspaces/workspaces.service.ts
+  h_5bef78a22fa1fe 1-374
+apps/api/src/modules/users/users.module.ts
+  h_5bef78a22fa1fe 1-12
+apps/web/app/(dashboard)/layout.tsx
+  h_5bef78a22fa1fe 3-5,9-10,13-21,28,30-31,34,37,39-42,61-76,78-85,87-94,96-138,140-143,148,150-151,155-183,185-190,192-195,197-207,209-246,249-303,305-306
+  h_5bef78a22fa1fe 11-12,38,191,196,208,247-248,304
+apps/api/prisma/schema.prisma
+  h_5bef78a22fa1fe 51-54,58,221-234
+  s_aeac217eb7d1ea::t_4ef1cfc0901891 50
+  s_aeac217eb7d1ea::t_6ab776c9214e98 49
+  s_d5b1ebf21789bf::t_341ab524c0824f 235
+apps/api/src/modules/users/dto/verify-email-change.dto.ts
+  h_5bef78a22fa1fe 2-4,11-14
+  h_5bef78a22fa1fe 1,5-10
+apps/api/.env.example
+  h_5bef78a22fa1fe 18,25,41-53,69,71-76
+  s_aeac217eb7d1ea::t_5bf11a4744b02a 54-59,63
+  s_aeac217eb7d1ea::t_4ef1cfc0901891 64-68,70
+  s_aeac217eb7d1ea::t_375479989f8d2c 8-9,60-62
+  s_aeac217eb7d1ea::t_6a5f5ed23cf552 32
+apps/web/components/auth/auth-experience.tsx
+  s_aeac217eb7d1ea::t_f63a8d2ea93695 8,119
+  s_aeac217eb7d1ea::t_9a3dc395750a00 7,36-40,77-89,91-118
+  s_aeac217eb7d1ea::t_1ebcf09690c38d 1-6,9-35,41-76,90,120-121
+apps/api/src/app.controller.ts
+  h_5bef78a22fa1fe 2-3,5,7,13-21
+apps/web/components/ui/user-avatar.tsx
+  h_5bef78a22fa1fe 1-92
+apps/api/src/modules/auth/auth.controller.ts
+  h_5bef78a22fa1fe 9,123-124,126
+  s_aeac217eb7d1ea::t_6ab776c9214e98 28
+  s_24f21e3bd8e646::t_1fd31297985874 125,140
+apps/api/src/modules/users/users.service.ts
+  h_5bef78a22fa1fe 1-733
+apps/api/src/modules/auth/oauth-state.service.ts
+  s_aeac217eb7d1ea::t_4ef1cfc0901891 1-8,10-24,26-29,31-37,39-46,49-71,73-107
+  s_aeac217eb7d1ea::t_2420da830d5aec 9,25,30,38,47-48,72
+apps/web/app/(auth)/auth/callback/page.tsx
+  s_aeac217eb7d1ea::t_1ebcf09690c38d 1-67
+apps/web/components/workspaces/workspace-switcher.tsx
+  h_5bef78a22fa1fe 1-223
+apps/web/components/ui/toast-provider.tsx
+  h_5bef78a22fa1fe 29
+  s_aeac217eb7d1ea::t_1ebcf09690c38d 1,3-7,9,11-18,22-25,28,30-33
+apps/api/src/modules/auth/github-auth.service.ts
+  s_aeac217eb7d1ea::t_e0366fe8c53210 1-20,22-24,26-48,50-64,66-113,115-118,120-124,126-169,171-178,180-183
+  s_aeac217eb7d1ea::t_62a1fdb5dd4e48 21,25,49,65,114,119,125,170,179
+apps/api/src/modules/auth/github-auth.controller.ts
+  s_aeac217eb7d1ea::t_dd92ead6fd7d9c 6,29
+  s_aeac217eb7d1ea::t_689fc8e99eeb36 1-5,7-9,11-22,24-26,28,30-35,37-45,47-49,51-68,70-74,76-79
+  s_aeac217eb7d1ea::t_fd53f256618eea 10,23,27,36,46,50,69,75
+apps/api/src/modules/users/dto/change-password.dto.ts
+  h_5bef78a22fa1fe 2-4,11-15,22-26
+  h_5bef78a22fa1fe 1,5-10,16-21
+apps/api/src/modules/auth/google-auth.service.ts
+  s_aeac217eb7d1ea::t_1b9af000ad2354 8,26
+  s_aeac217eb7d1ea::t_6ab776c9214e98 1-2,4-5,9-15,17-21,28-29,47-50,57,59,62,72-73,76,78,81-83,92,107,109-111,117-118
+  s_aeac217eb7d1ea::t_390f7cb6424edd 3,6-7,16,23-25,27,30-43,45-46,51-56,58,60-61,63-71,74-75,77,79-80,84-91,93-104,106,108,112-114,116,119
+  s_aeac217eb7d1ea::t_228119e7039c0e 22
+  s_aeac217eb7d1ea::t_e496288c0c2d86 44
+  s_aeac217eb7d1ea::t_5817cebb8381d6 105
+  s_aeac217eb7d1ea::t_accafb0ae36410 115
+apps/web/app/(dashboard)/dashboard/page.tsx
+  h_5bef78a22fa1fe 1,3-6,14-21,26-30,35-39,41-51,54-68,71-82,84-87,91-97,99-100,102,104-107,112-116,118-119,123-125,130-133,136-137,139-140,142-148,150,152-159,162-167,172-181,183-185,188-197,200-201,203-206,209-211,213-218,220-221,223-226,229-237,240-241,243-247,251-258,260-267,269-275,277-283,287-291,294-300,303-306,308-316,319,322,325-326
+  h_5bef78a22fa1fe 40,52-53,83,98,101,108-111,117,121-122,128,134-135,138,149,168,170,182,186,198,207,212,227,238,292-293,318,320-321,323-324
+apps/api/src/modules/auth/google-auth-config.util.ts
+  s_aeac217eb7d1ea::t_1b9af000ad2354 1-8
+apps/api/src/modules/auth/dto/forgot-password.dto.ts
+  h_5bef78a22fa1fe 6
+apps/web/components/auth/login-screen.tsx
+  s_aeac217eb7d1ea::t_4e5e6a064ebed8 208-215
+  s_aeac217eb7d1ea::t_81287db0ec7743 207
+  s_aeac217eb7d1ea::t_f63a8d2ea93695 68,76-77,82,127,198
+  h_5bef78a22fa1fe 363,371
+  s_aeac217eb7d1ea::t_1ebcf09690c38d 1-13,16-18,20-67,69-75,78-81,83-126,128-197,199-206,216-362,364-370,372-431
+  s_aeac217eb7d1ea::t_4daab84c5a0c47 14-15,19
+packages/ui/src/card.tsx
+  s_aeac217eb7d1ea::t_db427865cfc1f4 1,3-16
+apps/web/app/(auth)/layout.tsx
+  s_aeac217eb7d1ea::t_1ebcf09690c38d 1-2,4-9,15
+  s_aeac217eb7d1ea::t_693e45428ec8f2 3,10-14
+apps/api/src/modules/auth/dto/google-auth-start.dto.ts
+  s_aeac217eb7d1ea::t_dd92ead6fd7d9c 1
+packages/ui/src/button.tsx
+  s_aeac217eb7d1ea::t_db427865cfc1f4 1,3-6,9-13,15-18
+pnpm-lock.yaml
+  s_aeac217eb7d1ea::t_7febbcc0a2d516 23-28,58,71-76,86-88,107,123-125,129-131,158,181-182,184-185,187-188,200-201,203-204,222,224-225,227-228,230-231,234,252-253,255-256,314-315,317-318,330-331,333-334,366-441,738-739,744-745,750-751,755-756,760-761,765-766,771-772,777-778,783-784,789-790,795-796,801-802,807-808,813-814,820-821,827-828,834-835,841-842,848-849,855-856,862-863,869-870,873-874,878-879,884-885,890-891,1238-1239,1244-1245,1250-1251,1256-1257,1263-1264,1270-1271,1277-1278,1284-1285,1290-1291,1722-1745,1975-1977,1984-1986,2005-2006,2008,2013-2015,2295-2298,2390-2392,2400-2402,2460-2462,2681-2684,2929-2931,2986-2989,3033-3036,3074-3081,3120-3127,3174-3177,3298-3300,3723-3724,3748-3752,3761-3764,3777-3780,4027-4028,4030,4032-4033,4110-4111,4142-4143,4202-4205,4578-4581,4685-4858,5216,5218,5221,5223,5226,5228,5231,5234,5237,5240,5243,5246,5249,5252,5255,5258,5261,5263,5266,5268,5271,5273,5276,5278,5281,5283,5286,5288,5291,5293,5296,5298,5301,5306,5308,5311,5314,5317,5498,5516-5517,5647,5656,5659,5662,5665,5668,5671,5674,5677,5788,5792,5864,5866-5867,5870-5872,5874,5878-5879,5885,5887,5889,5891,5893-5895,5897-5898,5900,5902-5903,5905,5907,5910-5913,5915-5916,5918,5920-5922,5924,5926,5928-5929,5931,5933,5935,5937,5997-6029,6034,6228-6231,6240-6243,6268,6270,6276-6279,6378,6382,6385,6387,6389,6393,6397,6402,6408,6413,6418,6609-6610,6693-6694,6715-6716,6727-6728,6736,6787-6788,6968-6969,7221-7222,7275-7279,7343-7346,7357,7363-7364,7373-7388,7429-7441,7480-7486,7596-7599,7740,7742,7744,7758,7815,7818,7820,7824,7863,7865,7868-7869,7910,7912,7914-7915,7917-7919,7921-7929,7937-7938,7953-7958,7965-7966,8147,8153,8173,8178,8227,8229-8230,8232,8318,8320,8327,8361,8367-8391,8395,8401-8425,8471,8473-8475,8485-8486,8550,8553,8639,8645,8806-8807,8813,8827-8828
+apps/api/src/common/filters/http-exception.filter.ts
+  h_5bef78a22fa1fe 9,36-37,43-46,52-58
+apps/api/src/modules/users/dto/request-email-change.dto.ts
+  h_5bef78a22fa1fe 1-24
+apps/api/src/modules/workspaces/dto/create-workspace.dto.ts
+  h_5bef78a22fa1fe 1-32
+apps/api/src/modules/workspaces/dto/update-workspace.dto.ts
+  h_5bef78a22fa1fe 1-33
+apps/api/src/modules/workspaces/workspaces.controller.ts
+  h_5bef78a22fa1fe 1-159
+apps/api/src/modules/workspaces/workspaces.module.ts
+  h_5bef78a22fa1fe 1-10
+apps/api/test/workspaces.e2e-spec.ts
+  h_5bef78a22fa1fe 1-350
+apps/api/vitest.config.e2e.ts
+  h_5bef78a22fa1fe 9-10
+apps/docs/package.json
+  h_5bef78a22fa1fe 15-17,23-24
+apps/web/app/(auth)/verify-email-change/page.tsx
+  h_5bef78a22fa1fe 1-153
+apps/web/app/(dashboard)/settings/account/page.tsx
+  h_5bef78a22fa1fe 1-190
+apps/web/app/(dashboard)/settings/page.tsx
+  h_5bef78a22fa1fe 1-5
+apps/web/app/(dashboard)/settings/profile/page.tsx
+  h_5bef78a22fa1fe 1-649
+apps/web/app/(dashboard)/settings/security/page.tsx
+  h_5bef78a22fa1fe 1-278
+apps/web/app/(dashboard)/workspaces/[id]/page.tsx
+  h_5bef78a22fa1fe 1-472
+apps/web/app/(dashboard)/workspaces/page.tsx
+  h_5bef78a22fa1fe 1-326
+apps/web/app/api/avatars/[userId]/route.ts
+  h_5bef78a22fa1fe 1-51
+apps/web/components/workspaces/create-workspace-dialog.tsx
+  h_5bef78a22fa1fe 1-208
+apps/web/components/workspaces/delete-workspace-dialog.tsx
+  h_5bef78a22fa1fe 1-181
+apps/web/hooks/use-workspace.ts
+  h_5bef78a22fa1fe 1
+apps/web/lib/api/users.ts
+  h_5bef78a22fa1fe 1-78
+apps/web/lib/api/workspaces.ts
+  h_5bef78a22fa1fe 1-30
+apps/web/lib/server-status.ts
+  h_5bef78a22fa1fe 1-92
+apps/web/package.json
+  h_5bef78a22fa1fe 17-19,28-29
+apps/web/providers/workspace-provider.tsx
+  h_5bef78a22fa1fe 1-159
+apps/web/types/auth.ts
+  h_5bef78a22fa1fe 5-6
+apps/web/types/user.ts
+  h_5bef78a22fa1fe 1-61
+apps/web/types/workspace.ts
+  h_5bef78a22fa1fe 1-31
+packages/ui/package.json
+  h_5bef78a22fa1fe 17-18,23-24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2685cb663721341c4edf5a6f95ad317874106e54",
+  "prompts": {},
+  "humans": {
+    "h_5bef78a22fa1fe": {
+      "author": "Dhru Viramgama <dhru@linearloop.io>"
+    }
+  },
+  "sessions": {
+    "s_24f21e3bd8e646": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20c29-fd34-7053-adde-7ecd03bd3eaa",
+        "model": "unknown"
+      },
+      "human_author": "Dhru Viramgama <dhru@linearloop.io>"
+    },
+    "s_aeac217eb7d1ea": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20bda-2316-71a1-b58d-a4aed8864613",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Dhru Viramgama <dhru@linearloop.io>"
+    },
+    "s_d5b1ebf21789bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20c39-9b5e-7b61-86c5-c6d01d2ae36d",
+        "model": "unknown"
+      },
+      "human_author": "Dhru Viramgama <dhru@linearloop.io>"
+    }
+  }
+}
