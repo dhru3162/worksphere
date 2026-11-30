@@ -1514,3 +1514,89 @@ html [data-sileo-viewport][data-theme] [data-sileo-description] {
     animation: none;
   }
 }
+
+/* Connection recovery: a restrained device-to-workspace signal bridge. */
+.server-offline-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 16px;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+}
+
+.server-offline-overlay[open] {
+  display: grid;
+  place-items: center;
+}
+
+.server-offline-overlay::backdrop {
+  background: rgba(9, 9, 11, 0.58);
+  backdrop-filter: blur(10px);
+}
+
+.server-offline-card {
+  max-height: calc(100dvh - 32px);
+  animation: neuFadeIn 320ms var(--ease-out-expo) both;
+}
+
+.server-offline-title {
+  font-family: var(--font-display);
+}
+
+.server-offline-status-dot {
+  animation: serverOfflineBreathe 2.8s ease-in-out infinite;
+}
+
+.server-offline-signal {
+  animation: serverOfflineSignal 3s ease-in-out infinite;
+}
+
+.server-offline-progress > span {
+  animation: serverOfflineSweep 3s ease-in-out infinite;
+}
+
+@keyframes serverOfflineBreathe {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes serverOfflineSignal {
+  0%,
+  15% {
+    left: 0;
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  70%,
+  100% {
+    left: calc(50% - 24px);
+    opacity: 0;
+  }
+}
+
+@keyframes serverOfflineSweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(400%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .server-offline-card,
+  .server-offline-status-dot,
+  .server-offline-signal,
+  .server-offline-progress > span {
+    animation: none;
+  }
+}

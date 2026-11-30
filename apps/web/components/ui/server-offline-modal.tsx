@@ -1,36 +1,62 @@
 "use client";
 
-import React, { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
+import { Button } from "@repo/ui/button";
+import {
+  LaptopMinimal,
+  Pause,
+  RefreshCw,
+  Server,
+  ShieldCheck,
+} from "lucide-react";
 import {
   subscribeServerStatus,
   checkServerHealth,
   getServerOfflineState,
 } from "../../lib/server-status";
-import { WifiOff, RefreshCw, ShieldAlert } from "lucide-react";
 import { notify } from "./toast-provider";
 
 export function ServerOfflineModal() {
   const [isOffline, setIsOffline] = useState(false);
   const [isChecking, setIsChecking] = useState(false);
   const wasOfflineRef = useRef(false);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const retryRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     setIsOffline(getServerOfflineState());
-    const unsubscribe = subscribeServerStatus((offline) => {
+    return subscribeServerStatus((offline) => {
       if (offline) {
         wasOfflineRef.current = true;
       } else if (wasOfflineRef.current) {
-        // Only show toast if it was previously offline and just came back
         wasOfflineRef.current = false;
         notify.success("Backend connection restored.", "Connected");
       }
       setIsOffline(offline);
     });
-
-    return () => unsubscribe();
   }, []);
 
+  useEffect(() => {
+    if (!isOffline) return;
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    const previousFocus = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    // The native modal keeps focus inside and makes the page behind it inert.
+    dialog.showModal();
+    retryRef.current?.focus({ preventScroll: true });
+    document.body.style.overflow = "hidden";
+    return () => {
+      dialog.close();
+      document.body.style.overflow = previousOverflow;
+      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) {
+        previousFocus.focus({ preventScroll: true });
+      }
+    };
+  }, [isOffline]);
+
   const handleManualRetry = async () => {
+    if (isChecking) return;
     setIsChecking(true);
     try {
       await checkServerHealth();
@@ -39,75 +65,104 @@ export function ServerOfflineModal() {
     }
   };
 
-  // ONLY render when server is genuinely unreachable
-  if (!isOffline) {
-    return null;
-  }
+  if (!isOffline) return null;
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
+    <dialog
+      ref={dialogRef}
       aria-labelledby="server-offline-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-md p-4 animate-neu-enter"
+      aria-describedby="server-offline-description"
+      onCancel={(event) => event.preventDefault()}
+      className="server-offline-overlay"
     >
-      <div className="w-full max-w-md p-6 sm:p-8 rounded-3xl bg-neu-card shadow-neu-raised border border-neu-border/50 text-neu-text flex flex-col items-center text-center space-y-6">
-        {/* Pulsing Alert Icon */}
-        <div className="relative">
-          <div className="w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-500 shadow-neu-inset">
-            <WifiOff className="w-8 h-8 animate-pulse text-amber-500" />
-          </div>
-          <span className="absolute -top-1 -right-1 flex h-4 w-4">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-4 w-4 bg-amber-500"></span>
-          </span>
-        </div>
+      <section className="server-offline-card w-full max-w-110 overflow-y-auto rounded-[22px] border border-border bg-surface px-6 py-7 text-center text-foreground sm:px-8 sm:py-8">
 
-        {/* Content */}
-        <div className="space-y-2">
-          <h3
-            id="server-offline-title"
-            className="text-lg sm:text-xl font-bold tracking-tight text-neu-text"
-          >
-            Server Can&apos;t Be Reached
-          </h3>
-          <p className="text-xs sm:text-sm text-neu-muted max-w-xs mx-auto leading-relaxed">
-            WorkSphere is unable to reach the backend service. We are
-            automatically checking the server health.
-          </p>
-        </div>
-
-        {/* Live Status indicator */}
-        <div className="w-full p-3.5 rounded-2xl bg-neu-bg/80 border border-neu-border/40 shadow-neu-inset flex items-center justify-between text-xs font-medium">
-          <div className="flex items-center gap-2.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping" />
-            <span className="text-neu-muted text-[11px]">
-              Polling /api/v1/health every 3s...
+        <div
+          className="server-offline-bridge mx-auto my-6 flex max-w-70 items-start justify-center"
+          aria-hidden="true"
+        >
+          <div className="flex w-19 shrink-0 flex-col items-center gap-2.5">
+            <div className="flex size-16 items-center justify-center rounded-[18px] border border-border-strong bg-elevated text-foreground">
+              <LaptopMinimal size={26} strokeWidth={1.4} />
+            </div>
+            <span className="text-[10px] font-medium tracking-wide text-muted">
+              Your device
             </span>
           </div>
-          <span className="text-[10px] uppercase font-bold tracking-wider text-amber-500">
-            Reconnecting
-          </span>
+          <div className="relative mt-8 h-px min-w-8 flex-1 border-t border-dashed border-border-strong">
+            <span className="server-offline-signal absolute -top-0.5 left-0 h-0.75 w-5 rounded-full bg-brand" />
+            <span className="absolute top-0 left-1/2 flex size-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-surface text-brand">
+              <Pause size={10} fill="currentColor" strokeWidth={0} />
+            </span>
+          </div>
+          <div className="flex w-19 shrink-0 flex-col items-center gap-2.5">
+            <div className="relative flex size-16 items-center justify-center rounded-[18px] border border-brand/30 bg-brand-soft text-brand">
+              <Server size={25} strokeWidth={1.4} />
+              <span className="absolute -right-1 -top-1 size-2.5 rounded-full border-2 border-surface bg-brand" />
+            </div>
+            <span className="text-[10px] font-medium tracking-wide text-muted">
+              WorkSphere
+            </span>
+          </div>
         </div>
 
-        {/* Safe Session Notice */}
-        <div className="flex items-center gap-2 text-[11px] text-neu-muted/80">
-          <ShieldAlert className="w-3.5 h-3.5 text-neu-muted shrink-0" />
-          <span>Your cookies and authentication are safely preserved.</span>
+        <h2
+          id="server-offline-title"
+          className="server-offline-title text-[28px] font-bold leading-tight tracking-tight"
+        >
+          Connection paused
+        </h2>
+        <p
+          id="server-offline-description"
+          className="mx-auto mt-3 max-w-82.5 text-[13px] leading-[1.8] text-muted"
+        >
+          We&apos;re having trouble reaching WorkSphere. We&apos;ll reconnect
+          automatically as soon as the connection returns.
+        </p>
+
+        <div
+          className="server-offline-progress relative my-6 h-0.5 overflow-hidden rounded-full bg-elevated"
+          aria-hidden="true"
+        >
+          <span className="absolute inset-y-0 left-0 w-1/3 rounded-full bg-brand" />
         </div>
 
-        {/* Retry Button */}
-        <button
+        <div className="flex items-start gap-3 rounded-xl border border-border bg-inset px-3.5 py-3.5 text-left">
+          <ShieldCheck
+            className="mt-0.5 size-4.25 shrink-0 text-success"
+            strokeWidth={1.6}
+            aria-hidden="true"
+          />
+          <div>
+            <p className="text-xs font-semibold text-foreground">
+              Your session stays safe
+            </p>
+            <p className="mt-1 text-[11px] leading-[1.7] text-muted">
+              Your session stays on this device. No need to sign in again when
+              we reconnect.
+            </p>
+          </div>
+        </div>
+
+        <Button
+          ref={retryRef}
           onClick={handleManualRetry}
-          disabled={isChecking}
-          className="w-full py-3 px-5 rounded-2xl text-xs font-bold uppercase tracking-wider bg-neu-accent text-white shadow-neu-raised active:shadow-neu-inset transition-all flex items-center justify-center gap-2 hover:opacity-95 disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
+          aria-disabled={isChecking}
+          aria-busy={isChecking}
+          className="mt-5 min-h-11 w-full cursor-pointer text-[13px] aria-disabled:cursor-wait"
         >
           <RefreshCw
-            className={`w-4 h-4 ${isChecking ? "animate-spin" : ""}`}
+            className={`size-3.5 ${isChecking ? "motion-safe:animate-spin" : ""}`}
+            aria-hidden="true"
           />
-          {isChecking ? "Checking Health..." : "Check Connection Now"}
-        </button>
-      </div>
-    </div>
+          {isChecking ? "Checking connection..." : "Reconnect now"}
+        </Button>
+        <p className="sr-only" role="status">
+          {isChecking
+            ? "Checking the connection to WorkSphere."
+            : "Connection paused. Retrying automatically."}
+        </p>
+      </section>
+    </dialog>
   );
 }
