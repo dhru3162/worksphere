@@ -1,0 +1,29 @@
+apps/web/components/ui/server-offline-modal.tsx
+  s_7d5b3bbef792dd::t_e0d91bd59f1a69 3,23-24,28,39-44,46-57,59,68,71-72,74,97,109-110,112,114-116,118,121,131,134-136,139,144,148,150-151,156,160-161,164-166
+  h_5bef78a22fa1fe 4,6-11,45,75-76,78-96,98-105,111,113,117,119-120,123-127,130,132-133,137-138,140-143,147,152,155,158-159,162-163
+  h_5bef78a22fa1fe 5
+apps/web/app/globals.css
+  h_5bef78a22fa1fe 1517-1563
+  h_5bef78a22fa1fe 1564-1602
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1ad907c8478ca5fe97d40d396ae86367ca8b8f6a",
+  "prompts": {},
+  "humans": {
+    "h_5bef78a22fa1fe": {
+      "author": "Dhru Viramgama <dhru@linearloop.io>"
+    }
+  },
+  "sessions": {
+    "s_7d5b3bbef792dd": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2113a-a5cb-7441-b69f-7bdc268f1c2e",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Dhru Viramgama <dhru@linearloop.io>"
+    }
+  }
+}
