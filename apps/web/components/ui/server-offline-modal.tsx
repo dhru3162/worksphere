@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
-import { Button } from "@repo/ui/button";
+import { Button } from "@heroui/react";
 import {
   LaptopMinimal,
   Pause,
@@ -75,14 +75,13 @@ export function ServerOfflineModal() {
       onCancel={(event) => event.preventDefault()}
       className="server-offline-overlay"
     >
-      <section className="server-offline-card w-full max-w-110 overflow-y-auto rounded-[22px] border border-border bg-surface px-6 py-7 text-center text-foreground sm:px-8 sm:py-8">
-
+      <section className="server-offline-card w-full max-w-110 overflow-y-auto rounded-card border border-border bg-surface px-6 py-7 text-center text-foreground sm:px-8 sm:py-8">
         <div
           className="server-offline-bridge mx-auto my-6 flex max-w-70 items-start justify-center"
           aria-hidden="true"
         >
           <div className="flex w-19 shrink-0 flex-col items-center gap-2.5">
-            <div className="flex size-16 items-center justify-center rounded-[18px] border border-border-strong bg-elevated text-foreground">
+            <div className="flex size-16 items-center justify-center rounded-tile border border-border-strong bg-elevated text-foreground">
               <LaptopMinimal size={26} strokeWidth={1.4} />
             </div>
             <span className="text-[10px] font-medium tracking-wide text-muted">
@@ -90,15 +89,15 @@ export function ServerOfflineModal() {
             </span>
           </div>
           <div className="relative mt-8 h-px min-w-8 flex-1 border-t border-dashed border-border-strong">
-            <span className="server-offline-signal absolute -top-0.5 left-0 h-0.75 w-5 rounded-full bg-brand" />
-            <span className="absolute top-0 left-1/2 flex size-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-surface text-brand">
+            <span className="server-offline-signal absolute -top-0.5 left-0 h-0.75 w-5 rounded-full bg-ink" />
+            <span className="absolute top-0 left-1/2 flex size-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-surface text-ink">
               <Pause size={10} fill="currentColor" strokeWidth={0} />
             </span>
           </div>
           <div className="flex w-19 shrink-0 flex-col items-center gap-2.5">
-            <div className="relative flex size-16 items-center justify-center rounded-[18px] border border-brand/30 bg-brand-soft text-brand">
+            <div className="relative flex size-16 items-center justify-center rounded-tile border border-ink/30 bg-soft text-ink">
               <Server size={25} strokeWidth={1.4} />
-              <span className="absolute -right-1 -top-1 size-2.5 rounded-full border-2 border-surface bg-brand" />
+              <span className="absolute -right-1 -top-1 size-2.5 rounded-full border-2 border-surface bg-ink" />
             </div>
             <span className="text-[10px] font-medium tracking-wide text-muted">
               WorkSphere
@@ -108,7 +107,7 @@ export function ServerOfflineModal() {
 
         <h2
           id="server-offline-title"
-          className="server-offline-title text-[28px] font-bold leading-tight tracking-tight"
+          className="server-offline-title font-(family-name:--font-display) text-[36px] font-normal leading-tight tracking-tight"
         >
           Connection paused
         </h2>
@@ -124,10 +123,10 @@ export function ServerOfflineModal() {
           className="server-offline-progress relative my-6 h-0.5 overflow-hidden rounded-full bg-elevated"
           aria-hidden="true"
         >
-          <span className="absolute inset-y-0 left-0 w-1/3 rounded-full bg-brand" />
+          <span className="absolute inset-y-0 left-0 w-1/3 rounded-full bg-ink" />
         </div>
 
-        <div className="flex items-start gap-3 rounded-xl border border-border bg-inset px-3.5 py-3.5 text-left">
+        <div className="flex items-start gap-3 rounded-control border border-border bg-inset px-3.5 py-3.5 text-left">
           <ShieldCheck
             className="mt-0.5 size-4.25 shrink-0 text-success"
             strokeWidth={1.6}
@@ -146,7 +145,7 @@ export function ServerOfflineModal() {
 
         <Button
           ref={retryRef}
-          onClick={handleManualRetry}
+          onPress={() => void handleManualRetry()}
           aria-disabled={isChecking}
           aria-busy={isChecking}
           className="mt-5 min-h-11 w-full cursor-pointer text-[13px] aria-disabled:cursor-wait"

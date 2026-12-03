@@ -1,26 +1,26 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import Link from 'next/link';
-import { Mail, ArrowLeft, CheckCircle2 } from 'lucide-react';
-import { AuthLayout } from '../../../components/auth/auth-layout';
-import { AuthCard } from '../../../components/auth/auth-card';
-import { AuthInput } from '../../../components/auth/auth-input';
-import { AuthButton } from '../../../components/auth/auth-button';
-import { useAuth } from '../../../hooks/use-auth';
+import React, { useState } from "react";
+import Link from "next/link";
+import { Mail, ArrowLeft, CheckCircle2 } from "lucide-react";
+import { AuthLayout } from "../../../components/auth/auth-layout";
+import { AuthCard } from "../../../components/auth/auth-card";
+import { AuthInput } from "../../../components/auth/auth-input";
+import { AuthButton } from "../../../components/auth/auth-button";
+import { useAuth } from "../../../hooks/use-auth";
 
 export default function ForgotPasswordPage() {
   const { forgotPassword, isLoading } = useAuth();
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState("");
   const [isSubmitted, setIsSubmitted] = useState(false);
-  const [errorMessage, setErrorMessage] = useState('');
+  const [errorMessage, setErrorMessage] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setErrorMessage('');
+    setErrorMessage("");
 
     if (!email) {
-      setErrorMessage('Please enter your email address.');
+      setErrorMessage("Please enter your email address.");
       return;
     }
 
@@ -29,7 +29,7 @@ export default function ForgotPasswordPage() {
       setIsSubmitted(true);
     } catch (err: unknown) {
       setErrorMessage(
-        err instanceof Error ? err.message : 'Failed to request reset.',
+        err instanceof Error ? err.message : "Failed to request reset.",
       );
     }
   };
@@ -37,26 +37,26 @@ export default function ForgotPasswordPage() {
   return (
     <AuthLayout>
       <AuthCard
-        title={isSubmitted ? 'Check your inbox' : 'Forgot password?'}
+        title={isSubmitted ? "Check your inbox" : "Forgot password?"}
         subtitle={
           isSubmitted
             ? `If an account is associated with ${email}, we have sent instructions to reset your password.`
-            : 'Enter your account email and we will send you a secure password reset link.'
+            : "Enter your account email and we will send you a secure password reset link."
         }
       >
         {errorMessage && (
-          <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-500 text-xs font-medium animate-neu-enter">
+          <div className="p-3.5 rounded-card bg-danger/10 border border-danger/20 text-danger text-xs font-medium animate-neu-enter">
             {errorMessage}
           </div>
         )}
 
         {isSubmitted ? (
           <div className="space-y-6 pt-2 text-center animate-neu-enter">
-            <div className="w-16 h-16 mx-auto rounded-3xl bg-neu-card shadow-neu-raised flex items-center justify-center text-emerald-500">
+            <div className="w-16 h-16 mx-auto rounded-card bg-surface flex items-center justify-center text-success">
               <CheckCircle2 className="w-8 h-8" />
             </div>
 
-            <p className="text-xs text-neu-muted leading-relaxed">
+            <p className="text-xs text-muted leading-relaxed">
               Didn&apos;t receive the email? Check your spam folder or try
               requesting another link.
             </p>
@@ -87,7 +87,7 @@ export default function ForgotPasswordPage() {
             <div className="text-center pt-2">
               <Link
                 href="/login"
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-neu-muted hover:text-neu-text transition-colors"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-foreground transition-colors"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 Back to Sign In

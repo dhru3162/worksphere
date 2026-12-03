@@ -148,4 +148,60 @@ export class EmailService {
       throw new Error('Unable to send email change verification.');
     }
   }
+
+  async sendWorkspaceInvitationEmail(
+    email: string,
+    invite: {
+      workspaceName: string;
+      inviterName: string;
+      role: string;
+      inviteUrl: string;
+    },
+  ): Promise<void> {
+    const escape = (value: string) =>
+      value
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+    const workspace = escape(invite.workspaceName);
+    const inviter = escape(invite.inviterName);
+    const role = escape(invite.role.toLowerCase());
+
+    try {
+      await this.getTransporter().sendMail({
+        from: this.getSender(),
+        to: email,
+        subject: `${invite.inviterName} invited you to ${invite.workspaceName} on WorkSphere`,
+        text: `${invite.inviterName} invited you to join "${invite.workspaceName}" as ${invite.role.toLowerCase()}. Accept the invitation: ${invite.inviteUrl}`,
+        html: `
+          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto;">
+            <h2>You have been invited to ${workspace}</h2>
+            <p><strong>${inviter}</strong> invited you to join the
+               <strong>${workspace}</strong> workspace as <strong>${role}</strong>.</p>
+            <p>
+              <a href="${invite.inviteUrl}"
+                 style="display: inline-block; padding: 12px 20px;
+                        background: #141416; color: #ffffff;
+                        text-decoration: none; border-radius: 6px;">
+                Accept invitation
+              </a>
+            </p>
+            <p>This invitation expires in 7 days. Sign in or create an account
+               with this email address to accept it.</p>
+          </div>
+        `,
+      });
+
+      this.logger.log(`Workspace invitation email sent to ${email}`);
+    } catch (error) {
+      this.logger.error(
+        `Failed to send workspace invitation to ${email}`,
+        error instanceof Error ? error.stack : String(error),
+      );
+
+      throw new Error('Unable to send workspace invitation email.');
+    }
+  }
 }

@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { useAuth } from '../hooks/use-auth';
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useAuth } from "../hooks/use-auth";
 
 export default function RootPage() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -11,16 +11,16 @@ export default function RootPage() {
   useEffect(() => {
     if (!isLoading) {
       if (isAuthenticated) {
-        router.push('/dashboard');
+        router.push("/dashboard");
       } else {
-        router.push('/login');
+        router.push("/login");
       }
     }
   }, [isAuthenticated, isLoading, router]);
 
   return (
-    <div className="min-h-screen bg-neu-bg flex items-center justify-center">
-      <div className="w-8 h-8 border-3 border-neu-accent border-t-transparent rounded-full animate-spin" />
+    <div className="min-h-screen bg-background flex items-center justify-center">
+      <div className="w-8 h-8 border-3 border-ink border-t-transparent rounded-full animate-spin" />
     </div>
   );
 }

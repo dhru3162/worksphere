@@ -1,6 +1,6 @@
-import React from 'react';
-import { AuthBranding } from './auth-branding';
-import { ThemeToggle } from '../theme/theme-toggle';
+import React from "react";
+import { AuthBranding } from "./auth-branding";
+import { ThemeToggle } from "../theme/theme-toggle";
 
 interface AuthLayoutProps {
   children: React.ReactNode;
@@ -8,7 +8,7 @@ interface AuthLayoutProps {
 
 export function AuthLayout({ children }: AuthLayoutProps) {
   return (
-    <div className="relative min-h-screen flex flex-col justify-between bg-(--neu-bg) text-(--neu-text) transition-colors duration-200 overflow-x-hidden">
+    <div className="relative min-h-screen flex flex-col justify-between bg-background text-foreground transition-colors duration-200 overflow-x-hidden">
       {/* Header */}
       <header className="relative z-10 w-full max-w-6xl mx-auto px-6 py-5 flex items-center justify-between">
         <AuthBranding size="md" />
@@ -23,10 +23,10 @@ export function AuthLayout({ children }: AuthLayoutProps) {
       </main>
 
       {/* Footer */}
-      <footer className="relative z-10 w-full max-w-6xl mx-auto px-6 py-5 text-center text-xs text-(--neu-muted)">
+      <footer className="relative z-10 w-full max-w-6xl mx-auto px-6 py-5 text-center text-xs text-muted">
         <p>
-          &copy; {new Date().getFullYear()} WorkSphere Platform. Enterprise
-          Modular Monolith. All rights reserved.
+          &copy; {new Date().getFullYear()} WorkSphere Platform. All rights
+          reserved.
         </p>
       </footer>
     </div>

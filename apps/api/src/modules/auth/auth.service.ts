@@ -1,3 +1,4 @@
+import { AvatarUrlService } from '../../infrastructure/storage/avatar-url.service.js';
 import {
   BadRequestException,
   ConflictException,
@@ -33,6 +34,7 @@ export class AuthService {
     private readonly passwordService: PasswordService,
     private readonly tokenService: TokenService,
     private readonly emailService: EmailService,
+    private readonly avatars: AvatarUrlService,
   ) {}
 
   async register(registerDto: RegisterDto) {
@@ -243,7 +245,7 @@ export class AuthService {
         id: user.id,
         name: user.name,
         email: user.email,
-        avatarUrl: user.avatarUrl ? `/api/avatars/${user.id}` : null,
+        avatarUrl: await this.avatars.resolve(user.avatarUrl),
       },
     };
   }
@@ -333,9 +335,7 @@ export class AuthService {
             id: session.user.id,
             name: session.user.name,
             email: session.user.email,
-            avatarUrl: session.user.avatarUrl
-              ? `/api/avatars/${session.user.id}`
-              : null,
+            avatarUrl: await this.avatars.resolve(session.user.avatarUrl),
           },
         };
       }
@@ -381,9 +381,7 @@ export class AuthService {
         id: session.user.id,
         name: session.user.name,
         email: session.user.email,
-        avatarUrl: session.user.avatarUrl
-          ? `/api/avatars/${session.user.id}`
-          : null,
+        avatarUrl: await this.avatars.resolve(session.user.avatarUrl),
       },
     };
   }

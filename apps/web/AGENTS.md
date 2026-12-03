@@ -1,15 +1,16 @@
 # apps/web: Next.js Frontend Architecture Guidelines
 
-`apps/web` is the web frontend client for WorkSphere, built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS**, and **shadcn/ui**.
+`apps/web` is the web frontend client for WorkSphere, built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS v4**, and **HeroUI v3**.
 
 ---
 
 ## 1. Role in the Modular Monolith
 
 `apps/web` serves as the primary user interface layer for WorkSphere.
+
 - **Client-Backend Separation**: `apps/web` consumes the backend API exposed by `apps/api`.
 - **Shared Contracts**: Never define ad-hoc backend contract interfaces inside `apps/web`. Import shared API DTOs, request payloads, and entity interfaces from `@repo/types`.
-- **Shared UI**: Core primitive UI elements (buttons, inputs, dialogs, cards) must be consumed from `@repo/ui`.
+- **UI components**: Primitive UI elements (buttons, inputs, dialogs, cards, tables) come from **HeroUI v3** (`@heroui/react`). See section 4 and the `worksphere-ui-design` skill.
 
 ---
 
@@ -46,11 +47,13 @@ apps/web/
 Next.js App Router uses React Server Components (RSC) by default. Follow these boundary rules:
 
 ### React Server Components (Default):
+
 - Use for pages, layouts, and data-fetching containers.
 - Benefits: Zero client JavaScript bundle overhead, direct access to server resources, enhanced SEO.
 - Do NOT use React hooks (`useState`, `useEffect`, `useCallback`) or browser APIs inside Server Components.
 
 ### Client Components (`"use client"`):
+
 - Use strictly when client-side interactivity is necessary:
   - Form controls and inputs requiring local state or events (`onChange`, `onSubmit`).
   - Interactive widgets (modals, dropdown triggers, accordions, tabs).
@@ -60,21 +63,22 @@ Next.js App Router uses React Server Components (RSC) by default. Follow these b
 
 ---
 
-## 4. UI Components & shadcn/ui Standards
+## 4. UI Components & HeroUI Standards
 
-1. **Primitive UI Components**:
-   - Reusable primitive components (e.g. `Button`, `Dialog`, `Input`, `Card`, `DropdownMenu`) belong in `@repo/ui` using shadcn/ui / Radix UI patterns.
-   - Import from the shared workspace package:
-     ```typescript
-     import { Button } from '@repo/ui/button';
-     import { Card } from '@repo/ui/card';
-     ```
-2. **Feature Components**:
-   - Complex, domain-specific components composed of multiple primitives belong in `apps/web/components/features/`.
-3. **Tailwind CSS**:
-   - Use utility-first Tailwind classes.
-   - Define color schemes, radiuses, and tokens using CSS variables in `app/globals.css`.
-   - Avoid arbitrary CSS inline styles or detached CSS files unless strictly necessary for third-party libraries.
+The UI standard is **HeroUI v3 + Tailwind v4**, themed with WorkSphere brand tokens. **Before writing or changing any UI, read the `worksphere-ui-design` skill** (`apps/web/.claude/skills/worksphere-ui-design/SKILL.md`) and the HeroUI docs shipped with the package (`node_modules/@heroui/react/docs/llms.txt`).
+
+1. **Primitives**:
+   - Use `@heroui/react` components (`Button`, `Card`, `Table`, `Modal`, `AlertDialog`, `Dropdown`, `Popover`, `TextField`, `Chip`, `Avatar`, `Skeleton`, ...). They are compound components and need no provider.
+   - Handlers are `onPress` (buttons) and `onChange(value)` (fields).
+   - Icons: `lucide-react` only.
+2. **Theming**:
+   - All colours, radii and shadows come from tokens in `app/globals.css` (`bg-surface`, `text-muted`, `bg-accent`, `rounded-card`, ...). No hard-coded colours, no large radii (`rounded-2xl`/`rounded-3xl`).
+   - Legacy `neu-*` classes are not allowed in new code. Auth screens keep their bespoke CSS.
+3. **Feature Components**:
+   - Domain-specific components composed of HeroUI primitives live in `apps/web/components/` (e.g. `components/workspaces/`). Shared presentational helpers live in `components/ui/` (`PageHeader`, `StatCard`, `UserAvatar`, `WorkspaceMark`).
+4. **Feedback**:
+   - Toasts via `notify.*` (`components/ui/toast-provider.tsx`); destructive actions confirmed with `AlertDialog`.
+5. **Extra libraries** (install per feature with `pnpm --filter web add`): Tiptap for rich text, `react-markdown` + `remark-gfm` for markdown, `pdfjs-dist` / `docx-preview` / `mammoth` / `xlsx` for document previews. Do not add another UI kit or icon set.
 
 ---
 
@@ -115,3 +119,7 @@ Next.js App Router uses React Server Components (RSC) by default. Follow these b
   - Strict mode enabled (`strictNullChecks: true`).
   - No implicit `any`.
   - Type props explicitly: `interface TaskItemProps { ... }`.
+
+## Supplied website design system
+
+All `apps/web` pages follow **Forest on Obsidian / Linen**, using only the supplied palette variables in `app/globals.css`. Read the maintained `worksphere-ui-design` skill and its palette table before UI work. This replaces the prior Ember palette, typography and radius guidance. No new color hues or per-page hardcoded colors.

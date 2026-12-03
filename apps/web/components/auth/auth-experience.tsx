@@ -83,7 +83,7 @@ export function AuthExperience({ children }: { children: React.ReactNode }) {
             variant="unstyled"
             type="button"
             onClick={handleToggleTheme}
-            className="theme-btn inline-flex size-9 cursor-pointer items-center justify-center overflow-hidden rounded-[10px] border border-border bg-[var(--bg-surface-translucent)] text-foreground backdrop-blur-[12px] transition-[border-color,background-color,transform] duration-200 ease-[var(--ease-out-expo)] hover:border-brand hover:bg-hover active:scale-[0.94] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none fixed right-[max(16px,env(safe-area-inset-right))] bottom-[max(16px,env(safe-area-inset-bottom))] z-30 sm:right-[max(20px,env(safe-area-inset-right))] sm:bottom-[max(20px,env(safe-area-inset-bottom))]"
+            className="theme-btn inline-flex size-9 cursor-pointer items-center justify-center overflow-hidden rounded-[10px] border border-border bg-[var(--bg-surface-translucent)] text-foreground backdrop-blur-[12px] transition-[border-color,background-color,transform] duration-200 ease-[var(--ease-out-expo)] hover:border-ink hover:bg-hover active:scale-[0.94] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none fixed right-[max(16px,env(safe-area-inset-right))] bottom-[max(16px,env(safe-area-inset-bottom))] z-30 sm:right-[max(20px,env(safe-area-inset-right))] sm:bottom-[max(20px,env(safe-area-inset-bottom))]"
             data-interactive
             aria-label="Toggle color theme"
             title="Toggle color theme"

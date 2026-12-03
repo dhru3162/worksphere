@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
-import { Button } from "@repo/ui/button";
+import { Button } from "@heroui/react";
 import { useAuth } from "../../../../hooks/use-auth";
 import { AuthBranding } from "../../../../components/auth/auth-branding";
 import { AuthRouteLink } from "../../../../components/auth/auth-route-link";
@@ -27,7 +27,7 @@ export default function AuthCallbackPage() {
     if (retrying) return;
     setRetrying(true);
     try {
-      await refreshSession();
+      await refreshSession(true);
     } finally {
       setRetrying(false);
     }
@@ -57,7 +57,7 @@ export default function AuthCallbackPage() {
               We couldn’t restore your session after sign-in. Please retry, or
               return to sign in.
             </p>
-            <Button onClick={retry}>Retry sign-in</Button>
+            <Button onPress={() => void retry()}>Retry sign-in</Button>
             <AuthRouteLink href="/login">Back to sign in</AuthRouteLink>
           </>
         )}

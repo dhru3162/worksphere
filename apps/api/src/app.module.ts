@@ -22,6 +22,8 @@ import { RolesGuard } from './common/guards/roles.guard.js';
 import { PermissionsGuard } from './common/guards/permissions.guard.js';
 import { UsersModule } from './modules/users/users.module.js';
 import { WorkspacesModule } from './modules/workspaces/workspaces.module.js';
+import { WorkspaceMembersModule } from './modules/workspace-members/workspace-members.module.js';
+import { WorkspaceInvitationsModule } from './modules/workspace-invitations/workspace-invitations.module.js';
 
 @Module({
   imports: [
@@ -37,6 +39,8 @@ import { WorkspacesModule } from './modules/workspaces/workspaces.module.js';
     AuthModule,
     UsersModule,
     WorkspacesModule,
+    WorkspaceMembersModule,
+    WorkspaceInvitationsModule,
   ],
   controllers: [AppController],
   providers: [

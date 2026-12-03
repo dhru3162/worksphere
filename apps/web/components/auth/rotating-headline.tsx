@@ -1,8 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Pause, Play } from "lucide-react";
-import { Button } from "@repo/ui/button";
 
 const PHRASES = ["In one place.", "In sync.", "Moving ahead."] as const;
 
@@ -10,7 +8,6 @@ export function RotatingHeadline() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [reducedMotion, setReducedMotion] = useState(true);
-  const [paused, setPaused] = useState(false);
   const [interacting, setInteracting] = useState(false);
   const [focused, setFocused] = useState(false);
   const [visible, setVisible] = useState(true);
@@ -41,20 +38,12 @@ export function RotatingHeadline() {
   }, []);
 
   useEffect(() => {
-    if (
-      reducedMotion ||
-      paused ||
-      interacting ||
-      focused ||
-      !visible ||
-      !inView
-    )
-      return;
+    if (reducedMotion || interacting || focused || !visible || !inView) return;
     const timer = window.setInterval(() => {
       setActiveIndex((current) => (current + 1) % PHRASES.length);
     }, 3500);
     return () => window.clearInterval(timer);
-  }, [reducedMotion, paused, interacting, focused, visible, inView]);
+  }, [reducedMotion, interacting, focused, visible, inView]);
 
   const currentIndex = reducedMotion ? 0 : activeIndex;
   const previousIndex = (currentIndex + PHRASES.length - 1) % PHRASES.length;
@@ -71,7 +60,7 @@ export function RotatingHeadline() {
           setFocused(false);
       }}
     >
-      <h1 className="hero-headline">
+      <h1 className="font-(family-name:--font-display) text-[42px] font-normal leading-none sm:text-[52px] hero-headline">
         <span className="sr-only">
           Your work. In one place, in sync, and moving ahead.
         </span>

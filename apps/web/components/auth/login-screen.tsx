@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useAuth } from "../../hooks/use-auth";
 import { useAuthSyncWave } from "./auth-experience";
 import { Button } from "@repo/ui/button";
@@ -15,8 +16,15 @@ import { socialAuthEnabled } from "../../lib/auth-config";
 import { useOAuthFeedback } from "./oauth-feedback-provider";
 
 export function LoginScreen({ authError }: { authError?: string }) {
-  const { login } = useAuth();
+  const { login, isAuthenticated, isLoading } = useAuth();
+  const router = useRouter();
   const { googleUnavailable, githubUnavailable } = useOAuthFeedback(authError);
+
+  useEffect(() => {
+    if (!isLoading && isAuthenticated) {
+      router.replace("/dashboard");
+    }
+  }, [isLoading, isAuthenticated, router]);
   // Form States
   const [signinEmail, setSigninEmail] = useState("");
   const [signinPassword, setSigninPassword] = useState("");
@@ -116,7 +124,7 @@ export function LoginScreen({ authError }: { authError?: string }) {
                     width="9.5"
                     height="9.5"
                     rx="2.2"
-                    stroke="var(--accent)"
+                    stroke="var(--ink)"
                     strokeWidth="1.85"
                   />
                 </svg>

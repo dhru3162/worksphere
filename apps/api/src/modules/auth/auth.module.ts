@@ -1,3 +1,4 @@
+import { StorageModule } from '../../infrastructure/storage/storage.module.js';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
@@ -22,6 +23,7 @@ import {
 
 @Module({
   imports: [
+    StorageModule,
     PassportModule.register({ defaultStrategy: 'jwt' }),
     JwtModule.registerAsync({
       imports: [ConfigModule],

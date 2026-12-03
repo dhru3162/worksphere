@@ -1,54 +1,172 @@
-'use client';
+"use client";
 
-import React, { useEffect, useState } from 'react';
-import Link from 'next/link';
-import { useRouter, usePathname } from 'next/navigation';
-import { useAuth } from '../../hooks/use-auth';
-import { AuthBranding } from '../../components/auth/auth-branding';
-import { ThemeToggle } from '../../components/theme/theme-toggle';
-import { UserAvatar } from '../../components/ui/user-avatar';
-import { WorkspaceSwitcher } from '../../components/workspaces/workspace-switcher';
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter, usePathname } from "next/navigation";
 import {
-  LogOut,
+  Breadcrumbs,
+  Button,
+  buttonVariants,
+  Drawer,
+  Spinner,
+} from "@heroui/react";
+import {
+  Layers2,
   LayoutDashboard,
-  Users,
-  Settings,
   Menu,
-  X,
-  Briefcase,
-  ChevronRight,
-  Shield,
-} from 'lucide-react';
+  Settings,
+  UserPlus,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
+import { useAuth } from "../../hooks/use-auth";
+import { useWorkspace } from "../../hooks/use-workspace";
+import { pendingInvite } from "../../lib/pending-invite";
+import { cn } from "../../lib/cn";
+
+import { ProfileMenu } from "../../components/layout/profile-menu";
+import { ThemeToggle } from "../../components/theme/theme-toggle";
+import { WorkspaceSwitcher } from "../../components/workspaces/workspace-switcher";
+
+interface NavItem {
+  label: string;
+  href: string;
+  icon: LucideIcon;
+  match: (pathname: string) => boolean;
+}
+
+function SidebarNav({
+  items,
+  pathname,
+}: {
+  items: NavItem[];
+  pathname: string;
+}) {
+  return (
+    <nav className="space-y-0.5" aria-label="Primary">
+      {items.map((item) => {
+        const Icon = item.icon;
+        const active = item.match(pathname);
+        return (
+          <Link
+            key={item.label}
+            href={item.href}
+            aria-current={active ? "page" : undefined}
+            className={buttonVariants({
+              variant: active ? "secondary" : "ghost",
+              className:
+                "relative w-full justify-start gap-2.5 px-2.5 text-[13.5px] font-medium transition-colors duration-200",
+            })}
+          >
+            {active && (
+              <span className="absolute right-3 top-1/2 size-1.5 -translate-y-1/2 rounded-full bg-ink" />
+            )}
+            <Icon
+              className={cn(
+                "size-4 shrink-0 transition-colors",
+                active ? "text-ink" : "text-muted",
+              )}
+            />
+            {item.label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+function SidebarContent({
+  items,
+  pathname,
+}: {
+  items: NavItem[];
+  pathname: string;
+}) {
+  return (
+    <div className="flex h-full flex-col justify-between gap-6">
+      <div className="space-y-6">
+        <div className="px-2 pt-1">
+          <Link
+            href="/dashboard"
+            className="flex items-center gap-2.5"
+            aria-label="WorkSphere home"
+          >
+            <span className="flex size-8 items-center justify-center rounded-control bg-foreground text-background">
+              <Layers2 className="size-4" />
+            </span>
+            <span className="text-base font-semibold tracking-tight">
+              WorkSphere
+            </span>
+          </Link>
+        </div>
+        <WorkspaceSwitcher variant="sidebar" />
+        <div className="space-y-1.5">
+          <p className="px-2.5 pb-2 font-mono text-[10.5px] font-medium uppercase tracking-[0.12em] text-subtle">
+            Menu
+          </p>
+          <SidebarNav items={items} pathname={pathname} />
+        </div>
+      </div>
+
+      <div className="border-t border-separator pt-4">
+        <ThemeToggle variant="row" />
+      </div>
+    </div>
+  );
+}
 
 export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const { user, isAuthenticated, isLoading, isServerReachable, logout } = useAuth();
+  const { isAuthenticated, isLoading, isServerReachable } = useAuth();
+  const {
+    workspaces,
+    currentWorkspace,
+    isLoading: workspacesLoading,
+    error: workspaceError,
+  } = useWorkspace();
   const router = useRouter();
   const pathname = usePathname();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated && isServerReachable) {
-      router.push('/login');
+      router.push("/login");
     }
   }, [isLoading, isAuthenticated, isServerReachable, router]);
 
-  // Close mobile drawer on route change
+  // Post-login routing: a pending invitation wins; otherwise anyone without a
+  // workspace is sent through onboarding. Invited users never reach onboarding.
+  const mustOnboard =
+    isAuthenticated &&
+    !workspacesLoading &&
+    !workspaceError &&
+    workspaces.length === 0;
+
   useEffect(() => {
-    setMobileMenuOpen(false);
+    if (!isAuthenticated || workspacesLoading) return;
+    const waiting = pendingInvite.get();
+    if (waiting) {
+      router.replace(`/invite?token=${encodeURIComponent(waiting)}`);
+      return;
+    }
+    if (mustOnboard) {
+      router.replace("/onboarding");
+    }
+  }, [isAuthenticated, workspacesLoading, mustOnboard, router]);
+
+  useEffect(() => {
+    setDrawerOpen(false);
   }, [pathname]);
 
-  if (isLoading) {
+  if (isLoading || (isAuthenticated && (workspacesLoading || mustOnboard))) {
     return (
-      <div className="min-h-screen bg-neu-bg flex items-center justify-center">
-        <div className="p-8 rounded-3xl bg-neu-card shadow-neu-raised flex flex-col items-center gap-3">
-          <div className="w-8 h-8 border-3 border-neu-accent border-t-transparent rounded-full animate-spin" />
-          <p className="text-xs text-neu-muted font-medium">
-            Verifying WorkSphere session...
-          </p>
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <div className="flex items-center gap-3 text-sm text-muted">
+          <Spinner size="sm" />
+          Loading your workspace…
         </div>
       </div>
     );
@@ -58,249 +176,98 @@ export default function DashboardLayout({
     return null;
   }
 
-  const navItems = [
-    { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-    { label: 'Workspaces', href: '/workspaces', icon: Briefcase },
-    { label: 'Team', href: '/users', icon: Users },
-    { label: 'Settings', href: '/settings', icon: Settings },
+  const navItems: NavItem[] = [
+    {
+      label: "Dashboard",
+      href: "/dashboard",
+      icon: LayoutDashboard,
+      match: (p) => p === "/dashboard",
+    },
+    {
+      label: "Team",
+      href: "/users",
+      icon: Users,
+      match: (p) => p.startsWith("/users"),
+    },
+    {
+      label: "Settings",
+      href: "/settings",
+      icon: Settings,
+      match: (p) => p.startsWith("/settings"),
+    },
   ];
 
-  // Helper to determine active page title
-  const getPageTitle = () => {
-    if (pathname === '/dashboard') return 'Dashboard';
-    if (pathname.startsWith('/workspaces')) return 'Workspaces';
-    if (pathname.startsWith('/users')) return 'Team Directory';
-    if (pathname.startsWith('/settings')) return 'Settings';
-    return 'Workspace';
-  };
+  const pageTitle = (() => {
+    if (pathname === "/dashboard") return "Overview";
+    if (pathname.startsWith("/users")) return "Team directory";
+    if (pathname.startsWith("/settings")) return "Settings";
+    return "Workspace";
+  })();
+
+  const canInvite =
+    currentWorkspace?.userRole === "OWNER" ||
+    currentWorkspace?.userRole === "ADMIN";
 
   return (
-    <div className="min-h-screen bg-neu-bg text-neu-text flex transition-colors duration-300">
-      {/* Desktop Sidebar */}
-      <aside className="hidden md:flex flex-col justify-between w-64 bg-neu-card/90 backdrop-blur-md border-r border-neu-border/30 h-screen sticky top-0 p-5 shadow-neu-raised-sm shrink-0 z-30">
-        <div className="space-y-6">
-          {/* Logo Branding */}
-          <div className="px-2 pt-1">
-            <AuthBranding size="sm" />
-          </div>
-
-          {/* Navigation Links */}
-          <nav className="space-y-1.5" aria-label="Sidebar Navigation">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const isActive =
-                item.href === '/dashboard'
-                  ? pathname === '/dashboard'
-                  : pathname.startsWith(item.href);
-
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-semibold transition-all ${
-                    isActive
-                      ? 'bg-neu-accent text-white dark:text-zinc-950 shadow-neu-button font-bold'
-                      : 'text-neu-muted hover:text-neu-text hover:bg-neu-bg/80 active:shadow-neu-inset'
-                  }`}
-                >
-                  <Icon className="w-4 h-4 shrink-0" />
-                  <span>{item.label}</span>
-                </Link>
-              );
-            })}
-          </nav>
-
-          {/* Workspace Switcher */}
-          <WorkspaceSwitcher />
-        </div>
-
-        {/* Bottom User Profile Section */}
-        <div className="pt-4 border-t border-neu-border/30 space-y-3">
-          <Link
-            href="/settings/profile"
-            className="flex items-center gap-3 p-2 rounded-2xl hover:bg-neu-bg transition-colors group cursor-pointer"
-            title="View Profile Settings"
-          >
-            <UserAvatar
-              src={user?.avatarUrl}
-              userId={user?.id}
-              name={user?.name}
-              email={user?.email}
-              size="md"
-              shape="rounded"
-              isCurrentUser={true}
-              className="group-hover:shadow-neu-raised-sm transition-all"
-            />
-            <div className="min-w-0 flex-1">
-              <p className="text-xs font-bold text-neu-text truncate group-hover:text-neu-accent transition-colors">
-                {user?.name || 'User'}
-              </p>
-              <p className="text-[10px] text-neu-muted truncate">{user?.email}</p>
-            </div>
-          </Link>
-
-          <div className="flex items-center justify-between px-1">
-            <ThemeToggle />
-
-            <button
-              onClick={() => logout()}
-              title="Logout this session"
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-neu-muted hover:text-rose-500 bg-neu-card shadow-neu-raised-sm hover:shadow-neu-raised active:shadow-neu-button-pressed border border-neu-border/30 transition-all cursor-pointer"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-              <span>Logout</span>
-            </button>
-          </div>
-        </div>
+    <div className="flex min-h-screen bg-background text-foreground">
+      {/* Desktop sidebar */}
+      <aside className="sticky top-0 z-30 hidden h-screen w-60 shrink-0 border-r border-separator bg-surface px-4 py-6 md:block">
+        <SidebarContent items={navItems} pathname={pathname} />
       </aside>
 
-      {/* Mobile Sidebar Overlay */}
-      {mobileMenuOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 md:hidden flex animate-neu-enter"
-        >
-          {/* Backdrop */}
-          <div
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm"
-            onClick={() => setMobileMenuOpen(false)}
-          />
+      {/* Mobile navigation */}
+      <Drawer isOpen={drawerOpen} onOpenChange={setDrawerOpen}>
+        <Drawer.Backdrop>
+          <Drawer.Content placement="left">
+            <Drawer.Dialog className="w-72 max-w-[85vw] p-4">
+              <Drawer.CloseTrigger />
+              <SidebarContent items={navItems} pathname={pathname} />
+            </Drawer.Dialog>
+          </Drawer.Content>
+        </Drawer.Backdrop>
+      </Drawer>
 
-          {/* Drawer */}
-          <div className="relative w-72 max-w-[80vw] bg-neu-card p-5 h-full flex flex-col justify-between shadow-2xl z-10">
-            <div className="space-y-6">
-              <div className="flex items-center justify-between pb-2 border-b border-neu-border/30">
-                <AuthBranding size="sm" />
-                <button
-                  type="button"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="p-2 rounded-xl bg-neu-card shadow-neu-raised-sm active:shadow-neu-button-pressed text-neu-muted hover:text-neu-text"
-                  aria-label="Close menu"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
+      {/* Main column */}
+      <div className="flex min-h-screen min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-separator bg-background px-4 sm:px-6 lg:px-8">
+          <div className="flex min-w-0 items-center gap-3">
+            <Button
+              isIconOnly
+              variant="ghost"
+              size="sm"
+              aria-label="Open menu"
+              className="md:hidden"
+              onPress={() => setDrawerOpen(true)}
+            >
+              <Menu className="size-5" />
+            </Button>
+            <Breadcrumbs className="min-w-0">
+              <Breadcrumbs.Item className="hidden max-w-40 truncate sm:inline-flex">
+                {currentWorkspace?.name ?? "WorkSphere"}
+              </Breadcrumbs.Item>
+              <Breadcrumbs.Item>{pageTitle}</Breadcrumbs.Item>
+            </Breadcrumbs>
+          </div>
 
-              <nav className="space-y-1.5">
-                {navItems.map((item) => {
-                  const Icon = item.icon;
-                  const isActive =
-                    item.href === '/dashboard'
-                      ? pathname === '/dashboard'
-                      : pathname.startsWith(item.href);
-
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      className={`flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-semibold transition-all ${
-                        isActive
-                          ? 'bg-neu-accent text-white dark:text-zinc-950 shadow-neu-button font-bold'
-                          : 'text-neu-muted hover:text-neu-text'
-                      }`}
-                    >
-                      <Icon className="w-4 h-4" />
-                      <span>{item.label}</span>
-                    </Link>
-                  );
+          <div className="flex items-center gap-3">
+            {canInvite && (
+              <Link
+                href="/settings/members"
+                className={buttonVariants({
+                  variant: "primary",
+                  size: "sm",
+                  className: "hidden sm:inline-flex",
                 })}
-              </nav>
-
-              <div className="pt-2">
-                <WorkspaceSwitcher />
-              </div>
-            </div>
-
-            <div className="pt-4 border-t border-neu-border/30 space-y-3">
-              <div className="flex items-center gap-3 p-2">
-                <UserAvatar
-                  src={user?.avatarUrl}
-                  userId={user?.id}
-                  name={user?.name}
-                  email={user?.email}
-                  size="md"
-                  shape="rounded"
-                  isCurrentUser={true}
-                />
-                <div className="min-w-0 flex-1">
-                  <p className="text-xs font-bold text-neu-text truncate">
-                    {user?.name || 'User'}
-                  </p>
-                  <p className="text-[10px] text-neu-muted truncate">
-                    {user?.email}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between px-1">
-                <ThemeToggle />
-                <button
-                  onClick={() => logout()}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-500 bg-neu-card shadow-neu-raised-sm"
-                >
-                  <LogOut className="w-3.5 h-3.5" />
-                  <span>Logout</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Main Column */}
-      <div className="flex-1 flex flex-col min-w-0 min-h-screen">
-        {/* Top Header */}
-        <header className="sticky top-0 z-20 w-full h-16 border-b border-neu-border/30 bg-neu-card/80 backdrop-blur-md shadow-neu-raised-sm flex items-center justify-between px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
-            {/* Mobile Hamburger Toggle */}
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(true)}
-              className="p-2 rounded-xl bg-neu-card shadow-neu-raised-sm active:shadow-neu-button-pressed md:hidden text-neu-muted hover:text-neu-text transition-colors"
-              aria-label="Open sidebar menu"
-            >
-              <Menu className="w-5 h-5" />
-            </button>
-
-            {/* Breadcrumb / Title */}
-            <div className="flex items-center gap-2 text-xs font-semibold">
-              <span className="text-neu-muted hidden sm:inline">WorkSphere</span>
-              <ChevronRight className="w-3.5 h-3.5 text-neu-muted/60 hidden sm:inline" />
-              <span className="text-neu-text font-bold">{getPageTitle()}</span>
-            </div>
-          </div>
-
-          {/* Header Right Actions */}
-          <div className="flex items-center gap-3">
-            <div className="hidden sm:block">
-              <ThemeToggle />
-            </div>
-
-            {/* User Quick Pill */}
-            <Link
-              href="/settings/profile"
-              title="Account Settings"
-              className="flex items-center gap-2.5 py-1.5 px-2.5 rounded-2xl bg-neu-card shadow-neu-raised-sm hover:shadow-neu-raised active:shadow-neu-button-pressed border border-neu-border/30 transition-all group"
-            >
-              <UserAvatar
-                src={user?.avatarUrl}
-                userId={user?.id}
-                name={user?.name}
-                email={user?.email}
-                size="sm"
-                shape="circle"
-                isCurrentUser={true}
-              />
-              <span className="text-xs font-semibold text-neu-text group-hover:text-neu-accent max-w-28 truncate transition-colors hidden sm:inline">
-                {user?.name || user?.email}
-              </span>
-            </Link>
+              >
+                <UserPlus className="size-3.5" />
+                Invite people
+              </Link>
+            )}
+            <ProfileMenu />
           </div>
         </header>
 
-        {/* Page Content */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+        <main className="mx-auto w-full max-w-[1160px] flex-1 px-4 pb-16 pt-8 sm:px-8 sm:pt-11">
           {children}
         </main>
       </div>

@@ -7,7 +7,7 @@ import { OAuthStartDto } from './dto/oauth-start.dto.js';
 import {
   GITHUB_STATE_COOKIE,
   getGitHubStateCookieOptions,
-  getRefreshTokenCookieOptions,
+  setSessionCookies,
 } from './auth-cookie.util.js';
 
 @ApiTags('Authentication')
@@ -68,12 +68,9 @@ export class GitHubAuthController {
       req.headers['user-agent'],
       req.ip || req.socket.remoteAddress,
     );
-    if (result.refreshToken)
-      res.cookie(
-        'refreshToken',
-        result.refreshToken,
-        getRefreshTokenCookieOptions(),
-      );
+    if (result.refreshToken) {
+      setSessionCookies(res, result.refreshToken);
+    }
     res.redirect(302, result.redirectUrl);
   }
 }

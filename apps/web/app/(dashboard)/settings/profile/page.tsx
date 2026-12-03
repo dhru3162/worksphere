@@ -1,42 +1,66 @@
 "use client";
 
 import React, { useEffect, useState, useRef } from "react";
+import Link from "next/link";
+import {
+  Alert,
+  AlertDialog,
+  Button,
+  Card,
+  Description,
+  FieldError,
+  Input,
+  Label,
+  Skeleton,
+  TextArea,
+  TextField,
+  ProgressBar,
+  Chip,
+  buttonVariants,
+} from "@heroui/react";
 import { useAuth } from "../../../../hooks/use-auth";
+import { useWorkspace } from "../../../../hooks/use-workspace";
 import { usersApi } from "../../../../lib/api/users";
 import type { UserProfile } from "../../../../types/user";
-import { AuthInput } from "../../../../components/auth/auth-input";
-import { AuthButton } from "../../../../components/auth/auth-button";
 import { UserAvatar } from "../../../../components/ui/user-avatar";
 import { notify } from "../../../../components/ui/toast-provider";
-import {
-  User,
-  Mail,
-  Calendar,
-  Clock,
-  Edit3,
-  X,
-  AlertCircle,
-  Camera,
-  Trash2,
-  UploadCloud,
-  Loader2,
-  Check,
-} from "lucide-react";
+import { X, Camera, Trash2, UploadCloud, Check, Copy, Eye } from "lucide-react";
 
 const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
 
 export default function ProfileSettingsPage() {
-  const { updateUser, refreshProfile } = useAuth();
-  const [profile, setProfile] = useState<UserProfile | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isEditing, setIsEditing] = useState(false);
+  const { user, updateUser, refreshProfile } = useAuth();
+  const { workspaces, currentWorkspace } = useWorkspace();
+  const [localTime, setLocalTime] = useState("...");
+  const roleLabel = currentWorkspace
+    ? currentWorkspace.userRole.charAt(0) +
+      currentWorkspace.userRole.slice(1).toLowerCase()
+    : null;
+
+  useEffect(() => {
+    const updateLocalTime = () =>
+      setLocalTime(
+        new Date().toLocaleTimeString(undefined, {
+          hour: "numeric",
+          minute: "2-digit",
+          timeZoneName: "short",
+        }),
+      );
+    updateLocalTime();
+    const interval = window.setInterval(updateLocalTime, 60_000);
+    return () => window.clearInterval(interval);
+  }, []);
+  const [profile, setProfile] = useState<UserProfile | null>(
+    (user as UserProfile | null) ?? null,
+  );
+  const [isLoading, setIsLoading] = useState(!user);
   const [isSaving, setIsSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
   // Form state
-  const [name, setName] = useState("");
-  const [bio, setBio] = useState("");
+  const [name, setName] = useState(user?.name || "");
+  const [bio, setBio] = useState((user as UserProfile | null)?.bio || "");
   const [formErrors, setFormErrors] = useState<{ name?: string; bio?: string }>(
     {},
   );
@@ -68,8 +92,16 @@ export default function ProfileSettingsPage() {
   };
 
   useEffect(() => {
+    if (user && "createdAt" in user) {
+      const u = user as UserProfile;
+      setProfile(u);
+      setName(u.name || "");
+      setBio(u.bio || "");
+      setIsLoading(false);
+      return;
+    }
     fetchProfile();
-  }, []);
+  }, [user]);
 
   // Clean up preview object URL on unmount or file change
   useEffect(() => {
@@ -80,22 +112,12 @@ export default function ProfileSettingsPage() {
     };
   }, [previewUrl]);
 
-  const handleStartEdit = () => {
-    if (profile) {
-      setName(profile.name || "");
-      setBio(profile.bio || "");
-    }
-    setFormErrors({});
-    setIsEditing(true);
-  };
-
   const handleCancelEdit = () => {
     if (profile) {
       setName(profile.name || "");
       setBio(profile.bio || "");
     }
     setFormErrors({});
-    setIsEditing(false);
   };
 
   const handleSave = async (e: React.FormEvent) => {
@@ -131,7 +153,6 @@ export default function ProfileSettingsPage() {
         bio: updated.bio,
       });
 
-      setIsEditing(false);
       notify.success("Your profile has been updated.", "Profile Saved");
     } catch (err: unknown) {
       const msg =
@@ -217,7 +238,9 @@ export default function ProfileSettingsPage() {
     setIsUploadingAvatar(true);
     try {
       const updated = await usersApi.uploadAvatar(selectedFile);
-      const freshUrl = updated.avatarUrl ? `${updated.avatarUrl}?t=${Date.now()}` : null;
+      const freshUrl = updated.avatarUrl
+        ? `${updated.avatarUrl}?t=${Date.now()}`
+        : null;
       setProfile({ ...updated, avatarUrl: freshUrl });
       updateUser({ avatarUrl: freshUrl });
       await refreshProfile();
@@ -252,58 +275,106 @@ export default function ProfileSettingsPage() {
     }
   };
 
+  const dirty = name !== (profile?.name || "") || bio !== (profile?.bio || "");
+  const strength = Math.round(
+    ([
+      !!profile?.name?.trim(),
+      !!profile?.bio?.trim(),
+      !!profile?.avatarUrl,
+    ].filter(Boolean).length /
+      3) *
+      100,
+  );
+  const copyEmail = async () => {
+    if (!profile?.email) return;
+    try {
+      await navigator.clipboard.writeText(profile.email);
+      notify.success("Your email address was copied.", "Copied");
+    } catch {
+      notify.error(
+        "Could not copy your email address. Please select and copy it manually.",
+        "Copy failed",
+      );
+    }
+  };
+  const heading = (
+    <div className="flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <p className="font-mono text-[10.5px] font-medium uppercase tracking-[0.12em] text-ink">
+          Account / Profile
+        </p>
+        <h2 className="mt-1.5 text-[22px] font-semibold tracking-tight">
+          Your profile
+        </h2>
+        <p className="mt-1 text-sm text-muted">
+          How you appear to teammates across WorkSphere.
+        </p>
+      </div>
+      {profile?.id && (
+        <Link
+          href={`/users/${profile.id}`}
+          className={buttonVariants({ variant: "secondary", size: "sm" })}
+        >
+          <Eye className="size-3.5" />
+          Preview as teammate
+        </Link>
+      )}
+    </div>
+  );
+
   if (isLoading) {
     return (
-      <div className="p-8 rounded-3xl bg-neu-card shadow-neu-raised border border-neu-border/30 flex flex-col items-center justify-center gap-3 py-16">
-        <div className="w-8 h-8 border-3 border-neu-accent border-t-transparent rounded-full animate-spin" />
-        <p className="text-xs text-neu-muted font-medium">
-          Loading user profile...
-        </p>
+      <div className="space-y-5" aria-busy="true">
+        {heading}
+        <Card className="gap-5 p-7">
+          <Skeleton className="size-22 rounded-card" />
+          <Skeleton className="h-12 w-2/3 rounded-control" />
+          <Skeleton className="h-36 rounded-control" />
+        </Card>
       </div>
     );
   }
-
   if (errorMessage && !profile) {
     return (
-      <div className="p-8 rounded-3xl bg-neu-card shadow-neu-raised border border-neu-border/30 text-center space-y-4 py-12">
-        <AlertCircle className="w-10 h-10 text-rose-500 mx-auto" />
-        <h2 className="text-lg font-bold text-neu-text">
-          Failed to Load Profile
-        </h2>
-        <p className="text-xs text-neu-muted max-w-sm mx-auto">
-          {errorMessage}
-        </p>
-        <button
-          onClick={fetchProfile}
-          className="py-2 px-4 rounded-xl text-xs font-semibold bg-neu-card shadow-neu-raised-sm hover:shadow-neu-raised active:shadow-neu-button-pressed text-neu-text transition-all cursor-pointer"
-        >
-          Try Again
-        </button>
+      <div className="space-y-5">
+        {heading}
+        <Alert status="danger">
+          <Alert.Indicator />
+          <Alert.Content>
+            <Alert.Title>Unable to load your profile</Alert.Title>
+            <Alert.Description>{errorMessage}</Alert.Description>
+            <Button
+              className="mt-3"
+              variant="secondary"
+              onPress={() => void fetchProfile()}
+            >
+              Try again
+            </Button>
+          </Alert.Content>
+        </Alert>
       </div>
     );
   }
-
   const creationDate = profile?.createdAt
     ? new Date(profile.createdAt).toLocaleDateString("en-US", {
         year: "numeric",
-        month: "long",
+        month: "short",
         day: "numeric",
       })
-    : "Unknown";
-
+    : "Unavailable";
   const updatedDate = profile?.updatedAt
-    ? new Date(profile.updatedAt).toLocaleDateString("en-US", {
+    ? new Date(profile.updatedAt).toLocaleString("en-US", {
         year: "numeric",
         month: "short",
         day: "numeric",
-        hour: "2-digit",
+        hour: "numeric",
         minute: "2-digit",
       })
-    : "Unknown";
+    : "Unavailable";
 
   return (
-    <div className="space-y-6 animate-neu-enter">
-      {/* Hidden File Input */}
+    <div className="space-y-5">
+      {heading}
       <input
         ref={fileInputRef}
         type="file"
@@ -312,338 +383,288 @@ export default function ProfileSettingsPage() {
         className="hidden"
         onChange={handleFileChange}
       />
-
-      {/* Profile Overview Card with Integrated Interactive Avatar */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-neu-card shadow-neu-raised border border-neu-border/30">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 pb-6 border-b border-neu-border/30">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-5">
-            {/* Interactive Avatar with Drag-and-Drop & Inside-Hover Action */}
-            <div
-              role="button"
-              tabIndex={0}
-              aria-label="Upload or change profile picture"
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  fileInputRef.current?.click();
-                }
-              }}
-              onClick={() => !previewUrl && fileInputRef.current?.click()}
-              onDragOver={handleDragOver}
-              onDragEnter={handleDragOver}
-              onDragLeave={handleDragLeave}
-              onDrop={handleDrop}
-              className="relative group self-start sm:self-auto cursor-pointer select-none rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-neu-accent"
+      <Card className="gap-0 overflow-hidden p-0">
+        <div className="flex flex-wrap items-center gap-5 p-5 sm:p-7">
+          <div
+            role="button"
+            tabIndex={0}
+            aria-label="Change profile photo"
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                fileInputRef.current?.click();
+              }
+            }}
+            onClick={() => !previewUrl && fileInputRef.current?.click()}
+            onDragOver={handleDragOver}
+            onDragEnter={handleDragOver}
+            onDragLeave={handleDragLeave}
+            onDrop={handleDrop}
+            className="group relative shrink-0 cursor-pointer rounded-card outline-none focus-visible:ring-2 focus-visible:ring-focus"
+          >
+            <UserAvatar
+              src={previewUrl || profile?.avatarUrl}
+              name={profile?.name}
+              email={profile?.email}
+              size="xl"
+              shape="rounded"
+              className={isDragging ? "ring-2 ring-focus" : undefined}
             >
-              <UserAvatar
-                src={previewUrl || profile?.avatarUrl}
-                userId={profile?.id}
-                name={profile?.name}
-                email={profile?.email}
-                size="xl"
-                shape="rounded"
-                isCurrentUser={true}
-                className={`transition-all duration-200 ${
-                  isDragging
-                    ? "scale-105 ring-2 ring-neu-accent shadow-neu-raised"
-                    : "group-hover:shadow-neu-raised"
-                }`}
+              <span
+                className={`absolute inset-0 flex flex-col items-center justify-center gap-1 rounded-card bg-background/90 text-foreground transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 ${isDragging ? "opacity-100" : "opacity-0"}`}
               >
-                {/* Dragging Overlay */}
-                {isDragging && (
-                  <div className="absolute inset-0 z-20 bg-neu-card/95 border-2 border-dashed border-neu-accent rounded-2xl flex flex-col items-center justify-center p-2 text-center animate-pulse">
-                    <UploadCloud className="w-6 h-6 text-neu-accent mb-1 animate-bounce" />
-                    <span className="text-[10px] font-extrabold text-neu-text leading-tight uppercase tracking-wider">
-                      Drop Photo
-                    </span>
-                  </div>
+                {isDragging ? (
+                  <UploadCloud className="size-5" />
+                ) : (
+                  <Camera className="size-5" />
                 )}
-
-                {/* Hover Overlay inside image */}
-                {!isDragging && !previewUrl && (
-                  <div className="absolute inset-0 z-10 bg-black/60 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-opacity rounded-2xl flex flex-col items-center justify-center gap-1 text-white">
-                    <Camera className="w-5 h-5 text-white drop-shadow" />
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider drop-shadow">
-                      {profile?.avatarUrl ? "Change" : "Upload"}
-                    </span>
-                  </div>
-                )}
-              </UserAvatar>
-            </div>
-
-            {/* Profile Info & Inline Confirmation */}
-            <div className="space-y-2">
-              <div>
-                <h2 className="text-xl font-extrabold text-neu-text">
-                  {profile?.name}
-                </h2>
-                <p className="text-xs text-neu-muted flex items-center gap-1.5 mt-0.5">
-                  <Mail className="w-3.5 h-3.5 shrink-0" />
-                  <span>{profile?.email}</span>
-                </p>
-              </div>
-
-              {/* Actions when Previewing or Normal state */}
-              {previewUrl ? (
-                <div className="flex flex-wrap items-center gap-2 pt-1">
-                  <button
-                    type="button"
-                    onClick={handleUploadAvatar}
-                    disabled={isUploadingAvatar}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-neu-accent text-white dark:text-zinc-950 shadow-neu-button active:shadow-neu-button-pressed transition-all cursor-pointer disabled:opacity-60"
-                  >
-                    {isUploadingAvatar ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    ) : (
-                      <Check className="w-3.5 h-3.5" />
-                    )}
-                    <span>
-                      {isUploadingAvatar ? "Saving..." : "Save Picture"}
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={handleCancelPreview}
-                    disabled={isUploadingAvatar}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-neu-muted hover:text-neu-text bg-neu-card shadow-neu-raised-sm hover:shadow-neu-raised transition-all cursor-pointer"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                    <span>Cancel</span>
-                  </button>
-                </div>
-              ) : (
-                <div className="space-y-1 pt-0.5">
-                  <p className="text-[11px] text-neu-muted">
-                    Drag &amp; drop or hover photo to change (JPEG, PNG, WebP up
-                    to 5 MB)
-                  </p>
-
-                  {profile?.avatarUrl && (
-                    <button
-                      type="button"
-                      onClick={() => setShowRemoveDialog(true)}
-                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-500 hover:text-rose-600 active:underline transition-colors cursor-pointer"
-                    >
-                      <Trash2 className="w-3 h-3" />
-                      <span>Remove photo</span>
-                    </button>
-                  )}
-                </div>
+                <span className="text-xs">
+                  {isDragging ? "Drop photo" : "Change"}
+                </span>
+              </span>
+            </UserAvatar>
+          </div>
+          <div className="min-w-0 flex-1 basis-48">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h3 className="break-words text-[22px] font-semibold tracking-tight">
+                {profile?.name}
+              </h3>
+              {roleLabel && (
+                <Chip size="sm" variant="soft" color="accent">
+                  {roleLabel}
+                </Chip>
               )}
             </div>
+            <div className="mt-1.5 flex items-center gap-1 text-sm text-muted">
+              <span className="min-w-0 break-all">{profile?.email}</span>
+              <Button
+                isIconOnly
+                size="sm"
+                variant="ghost"
+                aria-label="Copy email address"
+                onPress={() => void copyEmail()}
+                className="size-7 min-w-7 shrink-0 text-subtle"
+              >
+                <Copy className="size-3.5" />
+              </Button>
+            </div>
+            <p className="mt-2 text-xs text-subtle">
+              JPEG, PNG or WebP - Up to 5 MB
+            </p>
           </div>
-
-          {!isEditing && (
-            <button
-              onClick={handleStartEdit}
-              className="inline-flex items-center gap-2 py-2.5 px-4 rounded-xl text-xs font-semibold text-neu-text bg-neu-card shadow-neu-raised-sm hover:shadow-neu-raised active:shadow-neu-button-pressed border border-neu-border/30 transition-all select-none self-start sm:self-auto cursor-pointer"
-            >
-              <Edit3 className="w-3.5 h-3.5" />
-              <span>Edit Details</span>
-            </button>
-          )}
-        </div>
-
-        {/* View or Edit State */}
-        {!isEditing ? (
-          <div className="pt-6 space-y-6">
-            {/* Bio Section */}
-            <div className="space-y-1.5">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-neu-muted block">
-                About / Bio
-              </span>
-              <p className="text-sm text-neu-text leading-relaxed whitespace-pre-wrap">
-                {profile?.bio || (
-                  <span className="italic text-neu-muted">
-                    No biography provided yet. Click &quot;Edit Details&quot; to
-                    add details about your role and expertise.
-                  </span>
+          <div className="flex flex-wrap gap-2">
+            {previewUrl ? (
+              <>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onPress={() => void handleUploadAvatar()}
+                  isPending={isUploadingAvatar}
+                >
+                  <Check className="size-3.5" />
+                  Save photo
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onPress={handleCancelPreview}
+                  isDisabled={isUploadingAvatar}
+                >
+                  <X className="size-3.5" />
+                  Cancel
+                </Button>
+              </>
+            ) : (
+              <>
+                {profile?.avatarUrl && (
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    className="border border-border text-danger"
+                    onPress={() => setShowRemoveDialog(true)}
+                  >
+                    <Trash2 className="size-3.5" />
+                    Remove
+                  </Button>
                 )}
-              </p>
-            </div>
-
-            {/* Account Metadata Badges */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-              <div className="p-3.5 rounded-2xl bg-neu-bg shadow-neu-inset flex items-center gap-3">
-                <Calendar className="w-4 h-4 text-neu-muted shrink-0" />
-                <div className="text-xs">
-                  <span className="text-neu-muted block text-[10px] uppercase font-bold tracking-wider">
-                    Member Since
-                  </span>
-                  <span className="font-semibold text-neu-text">
-                    {creationDate}
-                  </span>
-                </div>
-              </div>
-
-              <div className="p-3.5 rounded-2xl bg-neu-bg shadow-neu-inset flex items-center gap-3">
-                <Clock className="w-4 h-4 text-neu-muted shrink-0" />
-                <div className="text-xs">
-                  <span className="text-neu-muted block text-[10px] uppercase font-bold tracking-wider">
-                    Last Updated
-                  </span>
-                  <span className="font-semibold text-neu-text">
-                    {updatedDate}
-                  </span>
-                </div>
-              </div>
-            </div>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  className="border border-border-strong bg-default text-foreground"
+                  onPress={() => fileInputRef.current?.click()}
+                >
+                  Upload photo
+                </Button>
+              </>
+            )}
           </div>
-        ) : (
-          <form
-            onSubmit={handleSave}
-            className="pt-6 space-y-5 animate-neu-enter"
+        </div>
+        <div className="mx-5 mb-5 flex flex-wrap items-center gap-4 rounded-tile border border-border bg-background p-4 sm:mx-7 sm:mb-6">
+          <ProgressBar
+            value={strength}
+            aria-label="Profile strength"
+            className="min-w-40 flex-1"
+            size="sm"
           >
-            <AuthInput
-              label="Full Name"
-              type="text"
+            <Label>Profile strength</Label>
+            <ProgressBar.Output className="font-mono text-xs text-ink" />
+            <ProgressBar.Track>
+              <ProgressBar.Fill className="bg-ink" />
+            </ProgressBar.Track>
+          </ProgressBar>
+          <p className="max-w-64 text-xs leading-relaxed text-muted">
+            {strength === 100
+              ? "Your profile is ready for your teammates."
+              : "Add a photo and bio to help teammates get to know you."}
+          </p>
+        </div>
+      </Card>
+
+      <form onSubmit={handleSave} className="space-y-5">
+        <Card className="gap-5 p-5 sm:p-7">
+          <div>
+            <h3 className="text-[15px] font-semibold">Personal details</h3>
+            <p className="mt-1 text-sm text-muted">
+              Your name and email are visible to people in your workspace.
+            </p>
+          </div>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <TextField
+              isRequired
+              fullWidth
               value={name}
-              onChange={(e) => {
-                setName(e.target.value);
+              onChange={(value) => {
+                setName(value);
                 if (formErrors.name)
                   setFormErrors((prev) => ({ ...prev, name: undefined }));
               }}
-              error={formErrors.name}
-              icon={<User className="w-4 h-4" />}
-              placeholder="e.g. John Doe"
-              required
-            />
-
-            {/* Read-Only Email Display */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-neu-muted flex items-center justify-between">
-                <span>Email Address</span>
-                <span className="text-[10px] uppercase tracking-wider text-neu-accent font-bold">
-                  Managed via Security Settings
-                </span>
-              </label>
-              <div className="p-3.5 rounded-2xl bg-neu-bg shadow-neu-inset flex items-center justify-between border border-neu-border/20">
-                <span className="text-xs text-neu-text font-medium">
-                  {profile?.email}
-                </span>
-                <span className="text-[10px] px-2 py-0.5 rounded-md bg-neu-card text-neu-muted font-bold uppercase tracking-wider border border-neu-border/30">
-                  Read Only
-                </span>
-              </div>
-            </div>
-
-            {/* Bio Field with Live Character Counter */}
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between">
-                <label className="text-xs font-semibold text-neu-text">
-                  Bio / Summary
-                </label>
-                <span
-                  className={`text-[10px] font-bold ${
-                    bio.length > 500 ? "text-rose-500" : "text-neu-muted"
-                  }`}
-                >
-                  {bio.length} / 500
-                </span>
-              </div>
-              <textarea
-                value={bio}
-                onChange={(e) => {
-                  setBio(e.target.value);
-                  if (formErrors.bio)
-                    setFormErrors((prev) => ({ ...prev, bio: undefined }));
-                }}
-                rows={4}
-                maxLength={500}
-                placeholder="Tell your team about your skills, focus areas, and timezone..."
-                className="w-full p-3.5 rounded-2xl bg-neu-bg shadow-neu-inset border border-neu-border/30 text-xs text-neu-text placeholder:text-neu-muted focus:outline-none focus:ring-2 focus:ring-neu-accent/50 transition-all resize-none"
-              />
-              {formErrors.bio && (
-                <p className="text-xs text-rose-500 font-medium">
-                  {formErrors.bio}
-                </p>
-              )}
-            </div>
-
-            {/* Actions */}
-            <div className="flex items-center justify-end gap-3 pt-4 border-t border-neu-border/30">
-              <button
-                type="button"
-                onClick={handleCancelEdit}
-                disabled={isSaving}
-                className="py-2.5 px-5 rounded-xl text-xs font-semibold text-neu-muted hover:text-neu-text bg-neu-card shadow-neu-raised-sm hover:shadow-neu-raised active:shadow-neu-button-pressed border border-neu-border/30 transition-all cursor-pointer"
-              >
-                Cancel
-              </button>
-
-              <AuthButton
-                type="submit"
-                isLoading={isSaving}
-                className="w-auto py-2.5 px-6"
-              >
-                Save Changes
-              </AuthButton>
-            </div>
-          </form>
-        )}
-      </div>
-
-      {/* Accessible Confirmation Modal for Removing Avatar */}
-      {showRemoveDialog && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="remove-avatar-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-neu-enter"
-          onKeyDown={(e) => {
-            if (e.key === "Escape") setShowRemoveDialog(false);
-          }}
-        >
-          <div className="w-full max-w-md p-6 sm:p-7 rounded-3xl bg-neu-card shadow-neu-raised border border-neu-border/40 space-y-5 animate-neu-enter">
-            <div className="flex items-start gap-4">
-              <div className="p-3 rounded-2xl bg-rose-500/10 text-rose-500 shrink-0 shadow-neu-inset">
-                <Trash2 className="w-6 h-6" />
-              </div>
-              <div className="space-y-1">
-                <h3
-                  id="remove-avatar-title"
-                  className="text-base font-extrabold text-neu-text"
-                >
-                  Remove Profile Picture?
-                </h3>
-                <p className="text-xs text-neu-muted leading-relaxed">
-                  Are you sure you want to remove your profile picture? This
-                  will delete the image from cloud storage and revert your
-                  avatar to your initials.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-end gap-3 pt-3 border-t border-neu-border/30">
-              <button
-                type="button"
-                onClick={() => setShowRemoveDialog(false)}
-                disabled={isRemovingAvatar}
-                className="py-2.5 px-4 rounded-xl text-xs font-semibold text-neu-muted hover:text-neu-text bg-neu-card shadow-neu-raised-sm hover:shadow-neu-raised transition-all cursor-pointer"
-              >
-                Cancel
-              </button>
-
-              <button
-                type="button"
-                onClick={handleConfirmRemove}
-                disabled={isRemovingAvatar}
-                className="inline-flex items-center gap-1.5 py-2.5 px-5 rounded-xl text-xs font-semibold text-white bg-rose-500 hover:bg-rose-600 shadow-neu-raised-sm active:scale-95 transition-all cursor-pointer disabled:opacity-60"
-              >
-                {isRemovingAvatar ? (
-                  <>
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    <span>Removing...</span>
-                  </>
-                ) : (
-                  <span>Remove Picture</span>
-                )}
-              </button>
-            </div>
+              isInvalid={!!formErrors.name}
+              isDisabled={isSaving}
+            >
+              <Label>Full name</Label>
+              <Input placeholder="Your full name" />
+              <FieldError>{formErrors.name}</FieldError>
+            </TextField>
+            <TextField fullWidth isReadOnly value={profile?.email ?? ""}>
+              <Label>Email address</Label>
+              <Input />
+              <Description>Manage your email in security settings.</Description>
+            </TextField>
           </div>
+        </Card>
+        <Card className="gap-4 p-5 sm:p-7">
+          <div className="flex items-end justify-between gap-3">
+            <div>
+              <h3 className="text-[15px] font-semibold">About you</h3>
+              <p className="mt-1 text-sm text-muted">
+                Your role, focus and what teammates can reach out about.
+              </p>
+            </div>
+            <span className="shrink-0 font-mono text-xs text-subtle">
+              {bio.length} / 500
+            </span>
+          </div>
+          <TextField
+            fullWidth
+            value={bio}
+            onChange={(value) => {
+              setBio(value);
+              if (formErrors.bio)
+                setFormErrors((prev) => ({ ...prev, bio: undefined }));
+            }}
+            maxLength={500}
+            isInvalid={!!formErrors.bio}
+            isDisabled={isSaving}
+            aria-label="About you"
+          >
+            <TextArea
+              rows={4}
+              placeholder="Tell your teammates a little about yourself..."
+            />
+            <FieldError>{formErrors.bio}</FieldError>
+          </TextField>
+        </Card>
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {[
+            ["Member since", creationDate],
+            ["Last updated", updatedDate],
+            [
+              "Workspaces",
+              `${workspaces.length}${roleLabel ? ` / ${roleLabel}` : ""}`,
+            ],
+            ["Local time", localTime],
+          ].map(([label, value]) => (
+            <Card key={label} className="gap-2 p-4">
+              <p className="font-mono text-[10.5px] font-medium uppercase tracking-widest text-subtle">
+                {label}
+              </p>
+              <p className="text-sm font-medium">{value}</p>
+            </Card>
+          ))}
         </div>
-      )}
+        <div
+          className={`flex flex-wrap items-center gap-3 rounded-tile border bg-surface p-3 sm:pl-4 ${dirty ? "border-focus" : "border-border"}`}
+        >
+          <span
+            className={`size-1.5 shrink-0 rounded-full ${dirty ? "bg-ink" : "bg-success"}`}
+          />
+          <p className="min-w-40 flex-1 text-sm text-muted" role="status">
+            {dirty ? "You have unsaved changes" : "All changes saved"}
+          </p>
+          <Button
+            type="button"
+            size="sm"
+            variant="secondary"
+            onPress={handleCancelEdit}
+            isDisabled={!dirty || isSaving}
+          >
+            Discard
+          </Button>
+          <Button
+            type="submit"
+            size="sm"
+            isPending={isSaving}
+            isDisabled={!dirty}
+          >
+            Save changes
+          </Button>
+        </div>
+      </form>
+      <AlertDialog>
+        <AlertDialog.Backdrop
+          isOpen={showRemoveDialog}
+          onOpenChange={setShowRemoveDialog}
+        >
+          <AlertDialog.Container>
+            <AlertDialog.Dialog className="sm:max-w-100">
+              <AlertDialog.CloseTrigger />
+              <AlertDialog.Header>
+                <AlertDialog.Icon status="danger" />
+                <AlertDialog.Heading>
+                  Remove profile picture?
+                </AlertDialog.Heading>
+              </AlertDialog.Header>
+              <AlertDialog.Body>
+                <p>
+                  This deletes your uploaded photo and restores your initials.
+                </p>
+              </AlertDialog.Body>
+              <AlertDialog.Footer>
+                <Button slot="close" variant="tertiary">
+                  Cancel
+                </Button>
+                <Button
+                  variant="danger"
+                  isPending={isRemovingAvatar}
+                  onPress={() => void handleConfirmRemove()}
+                >
+                  Remove picture
+                </Button>
+              </AlertDialog.Footer>
+            </AlertDialog.Dialog>
+          </AlertDialog.Container>
+        </AlertDialog.Backdrop>
+      </AlertDialog>
     </div>
   );
 }

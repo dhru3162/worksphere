@@ -1,11 +1,26 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { apiClient, refreshAccessToken, setAccessToken, ApiError } from '../lib/api-client';
+import {
+  apiClient,
+  hasSessionHint,
+  refreshAccessToken,
+  setAccessToken,
+  ApiError,
+} from '../lib/api-client';
 import { subscribeServerStatus, getServerOfflineState } from '../lib/server-status';
 import type { User, AuthResponseData } from '../types/auth';
 import { notify } from '../components/ui/toast-provider';
+import { useAppDispatch, useAppSelector } from '../store/hooks';
+import {
+  clearAuthState,
+  setAuthLoading,
+  setServerReachable as setServerReachableAction,
+  setUser as setUserAction,
+  updateUserFields,
+} from '../store/slices/auth-slice';
+import { resetWorkspaceState } from '../store/slices/workspace-slice';
 
 interface AuthContextType {
   user: User | null;
@@ -18,7 +33,7 @@ interface AuthContextType {
   logoutAll: () => Promise<void>;
   forgotPassword: (email: string) => Promise<string>;
   resetPassword: (token: string, newPassword: string) => Promise<string>;
-  refreshSession: () => Promise<boolean>;
+  refreshSession: (force?: boolean) => Promise<boolean>;
   refreshProfile: () => Promise<User | null>;
   updateUser: (updatedFields: Partial<User>) => void;
   clearAuth: () => void;
@@ -27,51 +42,97 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isServerReachable, setIsServerReachable] = useState(!getServerOfflineState());
+  const dispatch = useAppDispatch();
+  const user = useAppSelector((state) => state.auth.user);
+  const isLoading = useAppSelector((state) => state.auth.isLoading);
+  const isServerReachable = useAppSelector(
+    (state) => state.auth.isServerReachable,
+  );
+  const userRef = useRef<User | null>(null);
+  userRef.current = user;
+  const sessionRefreshInFlight = useRef<Promise<boolean> | null>(null);
   const router = useRouter();
 
-  const refreshSession = async (): Promise<boolean> => {
-    try {
-      await refreshAccessToken();
-      const me = await apiClient<User>('/users/me');
-      setUser(me);
-      return true;
-    } catch (err: unknown) {
-      if (err instanceof ApiError && err.statusCode === 401) {
-        setAccessToken(null);
-        setUser(null);
-      }
+  const setUser = (nextUser: User | null) => {
+    dispatch(setUserAction(nextUser));
+  };
+
+  const setIsLoading = (loading: boolean) => {
+    dispatch(setAuthLoading(loading));
+  };
+
+  const setIsServerReachable = (reachable: boolean) => {
+    dispatch(setServerReachableAction(reachable));
+  };
+
+  const refreshSession = async (force = false): Promise<boolean> => {
+    if (!force && !hasSessionHint()) {
+      setAccessToken(null);
+      setUser(null);
       return false;
     }
+
+    if (!force && sessionRefreshInFlight.current) {
+      return sessionRefreshInFlight.current;
+    }
+
+    const run = (async () => {
+      try {
+        await refreshAccessToken();
+        const me = await apiClient<User>('/users/me');
+        setUser(me);
+        return true;
+      } catch (err: unknown) {
+        if (err instanceof ApiError && err.statusCode === 401) {
+          setAccessToken(null);
+          setUser(null);
+        }
+        return false;
+      } finally {
+        sessionRefreshInFlight.current = null;
+      }
+    })();
+
+    sessionRefreshInFlight.current = run;
+    return run;
   };
 
   useEffect(() => {
-    // Attempt silent session recovery via HttpOnly refresh cookie on app boot
-    refreshSession().finally(() => {
-      setIsLoading(false);
-    });
+    let active = true;
+    setIsServerReachable(!getServerOfflineState());
+
+    const recoverSession = () => {
+      if (!hasSessionHint()) {
+        if (active) setIsLoading(false);
+        return;
+      }
+
+      setIsLoading(true);
+      refreshSession().finally(() => {
+        if (active) {
+          setIsLoading(false);
+        }
+      });
+    };
 
     const unsubscribeServerStatus = subscribeServerStatus((offline) => {
       setIsServerReachable(!offline);
+      // Recover session whenever the server is reachable and we have a session hint but no in-memory user
+      if (!offline && !userRef.current) {
+        recoverSession();
+      }
     });
-
-    const handleServerOnline = () => {
-      refreshSession();
-    };
 
     const handleSessionExpired = () => {
       setAccessToken(null);
       setUser(null);
     };
 
-    window.addEventListener('worksphere:server-online', handleServerOnline);
     window.addEventListener('worksphere:session-expired', handleSessionExpired);
 
     return () => {
+      active = false;
       unsubscribeServerStatus();
-      window.removeEventListener('worksphere:server-online', handleServerOnline);
       window.removeEventListener('worksphere:session-expired', handleSessionExpired);
     };
   }, []);
@@ -132,7 +193,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // Ignore network errors on logout
     } finally {
       setAccessToken(null);
-      setUser(null);
+      dispatch(clearAuthState());
+      dispatch(resetWorkspaceState());
       setIsLoading(false);
       notify.info('You have been logged out.', 'Session Ended');
       router.push('/login');
@@ -149,7 +211,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // Ignore network errors
     } finally {
       setAccessToken(null);
-      setUser(null);
+      dispatch(clearAuthState());
+      dispatch(resetWorkspaceState());
       setIsLoading(false);
       notify.info('All active sessions have been revoked.', 'Logged Out All');
       router.push('/login');
@@ -208,7 +271,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const refreshProfile = async (): Promise<User | null> => {
     try {
       const data = await apiClient<User>('/users/me');
-      setUser((prev) => (prev ? { ...prev, ...data } : data));
+      if (userRef.current) {
+        dispatch(updateUserFields(data));
+      } else {
+        dispatch(setUserAction(data));
+      }
       return data;
     } catch {
       return null;
@@ -216,12 +283,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const updateUser = (updatedFields: Partial<User>) => {
-    setUser((prev) => (prev ? { ...prev, ...updatedFields } : null));
+    dispatch(updateUserFields(updatedFields));
   };
 
   const clearAuth = () => {
     setAccessToken(null);
-    setUser(null);
+    dispatch(clearAuthState());
+    dispatch(resetWorkspaceState());
   };
 
   return (

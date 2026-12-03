@@ -25,7 +25,10 @@ import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import { ForgotPasswordDto } from './dto/forgot-password.dto.js';
 import { ResetPasswordDto } from './dto/reset-password.dto.js';
-import { getRefreshTokenCookieOptions } from './auth-cookie.util.js';
+import {
+  clearSessionCookies,
+  setSessionCookies,
+} from './auth-cookie.util.js';
 
 import { Public } from '../../common/decorators/public.decorator.js';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
@@ -72,12 +75,8 @@ export class AuthController {
 
     const result = await this.authService.login(loginDto, userAgent, ipAddress);
 
-    // Set secure HttpOnly refresh token cookie
-    res.cookie(
-      'refreshToken',
-      result.refreshToken,
-      getRefreshTokenCookieOptions(),
-    );
+    // Set secure HttpOnly refresh token cookie + non-sensitive session hint
+    setSessionCookies(res, result.refreshToken);
 
     // Return accessToken and user info (omit raw refreshToken from body)
     return {
@@ -107,11 +106,7 @@ export class AuthController {
     try {
       const result = await this.authService.refresh(rawRefreshToken);
 
-      res.cookie(
-        'refreshToken',
-        result.refreshToken,
-        getRefreshTokenCookieOptions(),
-      );
+      setSessionCookies(res, result.refreshToken);
 
       return {
         accessToken: result.accessToken,
@@ -120,9 +115,9 @@ export class AuthController {
         user: result.user,
       };
     } catch (error) {
-      // Clear cookie only on actual authentication failure, preserving session on network/server hiccups
+      // Clear cookies only on actual authentication failure, preserving session on network/server hiccups
       if (error instanceof UnauthorizedException) {
-        res.clearCookie('refreshToken', { path: '/' });
+        clearSessionCookies(res);
       }
       throw error;
     }
@@ -139,7 +134,7 @@ export class AuthController {
   @ApiOkResponse({ description: 'Logged out successfully.' })
   async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
     const rawRefreshToken = req.cookies?.['refreshToken'];
-    res.clearCookie('refreshToken', { path: '/' });
+    clearSessionCookies(res);
     return this.authService.logout(rawRefreshToken);
   }
 
@@ -157,7 +152,7 @@ export class AuthController {
     @CurrentUser() user: AuthenticatedUser,
     @Res({ passthrough: true }) res: Response,
   ) {
-    res.clearCookie('refreshToken', { path: '/' });
+    clearSessionCookies(res);
     return this.authService.logoutAll(user.id);
   }
 

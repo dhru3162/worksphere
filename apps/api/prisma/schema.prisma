@@ -19,6 +19,14 @@ enum WorkspaceRole {
   GUEST
 }
 
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  REVOKED
+  EXPIRED
+}
+
 enum ProjectRole {
   PROJECT_ADMIN
   ADMIN
@@ -56,11 +64,12 @@ model User {
   updatedAt    DateTime @updatedAt
 
   pendingEmailChange  PendingEmailChange?
-  ownedWorkspaces     Workspace[]          @relation("WorkspaceOwner")
+  ownedWorkspaces     Workspace[]           @relation("WorkspaceOwner")
   memberships         WorkspaceMember[]
-  createdProjects     Project[]            @relation("ProjectCreator")
+  sentInvitations     WorkspaceInvitation[] @relation("InvitationSender")
+  createdProjects     Project[]             @relation("ProjectCreator")
   projectMembers      ProjectMember[]
-  createdTasks        Task[]               @relation("TaskCreator")
+  createdTasks        Task[]                @relation("TaskCreator")
   taskAssignments     TaskAssignee[]
   comments            Comment[]
   sessions            AuthSession[]
@@ -75,25 +84,51 @@ model Workspace {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  owner    User              @relation("WorkspaceOwner", fields: [ownerId], references: [id])
-  members  WorkspaceMember[]
-  projects Project[]
+  owner       User                  @relation("WorkspaceOwner", fields: [ownerId], references: [id])
+  members     WorkspaceMember[]
+  projects    Project[]
+  invitations WorkspaceInvitation[]
 
   @@index([ownerId])
 }
 
 model WorkspaceMember {
-  id          String        @id @default(cuid())
-  workspaceId String
-  userId      String
-  role        WorkspaceRole @default(MEMBER)
-  joinedAt    DateTime      @default(now())
+  id                String        @id @default(cuid())
+  workspaceId       String
+  userId            String
+  role              WorkspaceRole @default(MEMBER)
+  joinedAt          DateTime      @default(now())
+  customPermissions Boolean       @default(false)
+  permissions       String[]      @default([])
 
   workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([workspaceId, userId])
   @@index([userId, workspaceId])
+}
+
+model WorkspaceInvitation {
+  id                String           @id @default(cuid())
+  workspaceId       String
+  email             String
+  role              WorkspaceRole    @default(MEMBER)
+  customPermissions Boolean          @default(false)
+  permissions       String[]         @default([])
+  tokenHash         String           @unique
+  invitedById       String
+  status            InvitationStatus @default(PENDING)
+  expiresAt         DateTime
+  respondedAt       DateTime?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  invitedBy User      @relation("InvitationSender", fields: [invitedById], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, status])
+  @@index([email, status])
+  @@index([expiresAt])
 }
 
 model Project {

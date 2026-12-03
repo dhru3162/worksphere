@@ -14,6 +14,8 @@ export interface Workspace {
   ownerId: string;
   owner: WorkspaceOwner;
   userRole: WorkspaceRole;
+  /** Effective permissions of the current user in this workspace. */
+  permissions: string[];
   memberCount: number;
   projectCount: number;
   createdAt: string;

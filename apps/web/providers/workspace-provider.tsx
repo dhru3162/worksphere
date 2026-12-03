@@ -3,7 +3,6 @@
 import React, {
   createContext,
   useContext,
-  useState,
   useEffect,
   useCallback,
   useMemo,
@@ -11,6 +10,15 @@ import React, {
 import type { Workspace } from '../types/workspace';
 import { workspacesApi } from '../lib/api/workspaces';
 import { useAuth } from '../hooks/use-auth';
+import { useAppDispatch, useAppSelector } from '../store/hooks';
+import {
+  resetWorkspaceState,
+  selectWorkspaceById,
+  setCurrentWorkspace,
+  setWorkspaceError,
+  setWorkspaceLoading,
+  setWorkspaces,
+} from '../store/slices/workspace-slice';
 
 interface WorkspaceContextType {
   workspaces: Workspace[];
@@ -30,28 +38,27 @@ const WorkspaceContext = createContext<WorkspaceContextType | undefined>(
 const STORAGE_KEY = 'worksphere_active_workspace_id';
 
 export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
+  const dispatch = useAppDispatch();
   const { isAuthenticated, isLoading: authLoading } = useAuth();
-  const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
-  const [currentWorkspace, setCurrentWorkspace] = useState<Workspace | null>(
-    null,
+  const workspaces = useAppSelector((state) => state.workspace.workspaces);
+  const currentWorkspace = useAppSelector(
+    (state) => state.workspace.currentWorkspace,
   );
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
+  const isLoading = useAppSelector((state) => state.workspace.isLoading);
+  const error = useAppSelector((state) => state.workspace.error);
 
   const fetchWorkspaces = useCallback(async () => {
     if (!isAuthenticated) {
-      setWorkspaces([]);
-      setCurrentWorkspace(null);
-      setIsLoading(false);
+      dispatch(resetWorkspaceState());
       return;
     }
 
     try {
-      setIsLoading(true);
-      setError(null);
+      dispatch(setWorkspaceLoading(true));
+      dispatch(setWorkspaceError(null));
       const data = await workspacesApi.getWorkspaces();
       const list = Array.isArray(data) ? data : [];
-      setWorkspaces(list);
+      dispatch(setWorkspaces(list));
 
       // Restore active workspace from localStorage or pick the first one
       const savedId =
@@ -61,26 +68,26 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
 
       const matching = list.find((ws) => ws.id === savedId);
       if (matching) {
-        setCurrentWorkspace(matching);
+        dispatch(setCurrentWorkspace(matching));
       } else if (list.length > 0 && list[0]) {
         const first = list[0];
-        setCurrentWorkspace(first);
+        dispatch(setCurrentWorkspace(first));
         if (typeof window !== 'undefined') {
           localStorage.setItem(STORAGE_KEY, first.id);
         }
       } else {
-        setCurrentWorkspace(null);
+        dispatch(setCurrentWorkspace(null));
       }
     } catch (err) {
       const msg =
         err instanceof Error
           ? err.message
           : 'Unable to load accessible workspaces';
-      setError(msg);
+      dispatch(setWorkspaceError(msg));
     } finally {
-      setIsLoading(false);
+      dispatch(setWorkspaceLoading(false));
     }
-  }, [isAuthenticated]);
+  }, [dispatch, isAuthenticated]);
 
   useEffect(() => {
     if (!authLoading) {
@@ -88,24 +95,37 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     }
   }, [authLoading, fetchWorkspaces]);
 
+  // Membership was revoked (or the role changed) while the app was open.
+  useEffect(() => {
+    const onAccessLost = () => {
+      fetchWorkspaces();
+    };
+    window.addEventListener('worksphere:workspace-access-lost', onAccessLost);
+    return () =>
+      window.removeEventListener(
+        'worksphere:workspace-access-lost',
+        onAccessLost,
+      );
+  }, [fetchWorkspaces]);
+
   const selectWorkspace = useCallback(
     (wsOrId: Workspace | string) => {
       const targetId = typeof wsOrId === 'string' ? wsOrId : wsOrId.id;
       const found = workspaces.find((w) => w.id === targetId);
 
       if (found) {
-        setCurrentWorkspace(found);
+        dispatch(selectWorkspaceById(found.id));
         if (typeof window !== 'undefined') {
           localStorage.setItem(STORAGE_KEY, found.id);
         }
       } else if (typeof wsOrId !== 'string') {
-        setCurrentWorkspace(wsOrId);
+        dispatch(setCurrentWorkspace(wsOrId));
         if (typeof window !== 'undefined') {
           localStorage.setItem(STORAGE_KEY, wsOrId.id);
         }
       }
     },
-    [workspaces],
+    [dispatch, workspaces],
   );
 
   const isOwner = useMemo(

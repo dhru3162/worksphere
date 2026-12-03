@@ -1,45 +1,66 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { useAuth } from '../../../../hooks/use-auth';
-import { usersApi } from '../../../../lib/api/users';
-import { PasswordInput } from '../../../../components/auth/password-input';
-import { AuthButton } from '../../../../components/auth/auth-button';
-import { notify } from '../../../../components/ui/toast-provider';
-import { AlertTriangle, ShieldX, X, Lock } from 'lucide-react';
+import React, { useState } from "react";
+import { useRouter } from "next/navigation";
+import {
+  Alert,
+  AlertDialog,
+  Button,
+  Card,
+  Chip,
+  InputGroup,
+  Label,
+  TextField,
+} from "@heroui/react";
+import { AlertTriangle, Eye, EyeOff, ShieldX } from "lucide-react";
+import { useAuth } from "../../../../hooks/use-auth";
+import { usersApi } from "../../../../lib/api/users";
+import { notify } from "../../../../components/ui/toast-provider";
+
+const CONSEQUENCES = [
+  "Your login credentials will be disabled and all active browser/mobile sessions will be terminated immediately.",
+  "You will be removed from all assigned task queues and active workspace collaborations.",
+  "Pending email verification tokens and session refresh cookies will be completely revoked.",
+  "Account reactivation is not self-service.",
+];
 
 export default function AccountSettingsPage() {
   const { user, clearAuth } = useAuth();
   const router = useRouter();
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [currentPassword, setCurrentPassword] = useState('');
-  const [errorMessage, setErrorMessage] = useState('');
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
   const [isDeactivating, setIsDeactivating] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleOpenDialog = () => {
-    setCurrentPassword('');
-    setErrorMessage('');
+    setCurrentPassword("");
+    setErrorMessage("");
+    setShowPassword(false);
     setIsDialogOpen(true);
   };
 
-  const handleCloseDialog = () => {
-    if (isDeactivating) return;
-    setIsDialogOpen(false);
-    setCurrentPassword('');
-    setErrorMessage('');
+  const handleDialogChange = (open: boolean) => {
+    if (!open && isDeactivating) return;
+    setIsDialogOpen(open);
+    if (!open) {
+      setCurrentPassword("");
+      setErrorMessage("");
+    }
   };
 
-  const handleDeactivate = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleDeactivate = async (e?: React.FormEvent) => {
+    e?.preventDefault();
     if (!currentPassword) {
-      setErrorMessage('Current password is required to authorize deactivation.');
+      setErrorMessage(
+        "Current password is required to authorize deactivation.",
+      );
       return;
     }
 
     setIsDeactivating(true);
-    setErrorMessage('');
+    setErrorMessage("");
 
     try {
       await usersApi.deactivateAccount({
@@ -47,144 +68,163 @@ export default function AccountSettingsPage() {
       });
 
       notify.info(
-        'Your WorkSphere account has been deactivated. All active sessions have been terminated.',
-        'Account Deactivated',
+        "Your WorkSphere account has been deactivated. All active sessions have been terminated.",
+        "Account Deactivated",
       );
 
       clearAuth();
-      router.push('/login');
+      router.push("/login");
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to deactivate account.';
+      const msg =
+        err instanceof Error ? err.message : "Failed to deactivate account.";
       setErrorMessage(msg);
-      notify.error(msg, 'Deactivation Failed');
+      notify.error(msg, "Deactivation Failed");
       setIsDeactivating(false);
     }
   };
 
   return (
     <div className="space-y-6">
-      {/* Danger Zone Card */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-neu-card shadow-neu-raised border border-rose-500/20 space-y-6">
-        <div className="flex items-start gap-4 pb-5 border-b border-neu-border/30">
-          <div className="w-10 h-10 rounded-2xl bg-rose-500/10 flex items-center justify-center text-rose-600 dark:text-rose-400 shrink-0 mt-0.5">
-            <AlertTriangle className="w-5 h-5" />
+      <div>
+        <p className="font-mono text-[10.5px] font-medium uppercase tracking-[0.12em] text-ink">
+          Account
+        </p>
+        <h2 className="text-[22px] font-semibold tracking-tight">
+          Danger zone
+        </h2>
+        <p className="mt-1 text-sm text-muted">
+          Permanent account termination and session revocation.
+        </p>
+      </div>
+
+      <Card className="gap-5 border border-danger/30 p-5 sm:p-6">
+        <div className="flex items-start gap-3">
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-control bg-danger-soft text-danger">
+            <AlertTriangle className="size-5" />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-neu-text flex items-center gap-2">
-              <span>Danger Zone</span>
-              <span className="px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="text-base font-bold tracking-tight text-danger">
+                Deactivate account
+              </h3>
+              <Chip color="danger" size="sm" variant="soft">
                 Irreversible
-              </span>
-            </h2>
-            <p className="text-xs text-neu-muted mt-0.5 leading-relaxed">
-              Permanent account termination and session revocation.
+              </Chip>
+            </div>
+            <p className="mt-0.5 text-xs leading-relaxed text-muted">
+              Disable your WorkSphere account and sign out everywhere.
             </p>
           </div>
         </div>
 
-        {/* Informative Explanation of Consequences */}
-        <div className="p-4 rounded-2xl bg-rose-500/5 border border-rose-500/15 space-y-2 text-xs text-neu-muted leading-relaxed">
-          <p className="font-semibold text-neu-text text-sm flex items-center gap-2">
-            <ShieldX className="w-4 h-4 text-rose-500 shrink-0" />
-            Consequences of Account Deactivation:
+        <div className="space-y-2 rounded-card bg-default p-4 text-sm text-muted">
+          <p className="flex items-center gap-2 font-semibold text-foreground">
+            <ShieldX className="size-4 shrink-0 text-danger" />
+            Consequences of account deactivation
           </p>
-          <ul className="list-disc list-inside space-y-1.5 pl-1 pt-1">
-            <li>
-              Your login credentials will be disabled and all active browser/mobile sessions will be terminated immediately.
-            </li>
-            <li>
-              You will be removed from all assigned task queues and active workspace collaborations.
-            </li>
-            <li>
-              Pending email verification tokens and session refresh cookies will be completely revoked.
-            </li>
-            <li>
-              Account reactivation is not self-service.
-            </li>
+          <ul className="list-inside list-disc space-y-1.5 pl-1 text-xs leading-relaxed">
+            {CONSEQUENCES.map((c) => (
+              <li key={c}>{c}</li>
+            ))}
           </ul>
         </div>
 
-        {/* Trigger Button */}
-        <div className="pt-2 flex justify-start">
-          <button
-            type="button"
-            onClick={handleOpenDialog}
-            className="py-2.5 px-5 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 active:scale-[0.99] shadow-neu-button transition-all cursor-pointer flex items-center gap-2"
-          >
-            <AlertTriangle className="w-4 h-4" />
-            <span>Deactivate WorkSphere Account</span>
-          </button>
+        <div>
+          <Button variant="danger" onPress={handleOpenDialog}>
+            <AlertTriangle className="size-4" />
+            Deactivate account
+          </Button>
         </div>
-      </div>
+      </Card>
 
-      {/* Confirmation Modal Dialog */}
-      {isDialogOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-neu-enter">
-          <div className="w-full max-w-md p-6 sm:p-7 rounded-3xl bg-neu-card shadow-neu-raised-lg border border-rose-500/30 space-y-5">
-            <div className="flex items-center justify-between pb-3 border-b border-neu-border/30">
-              <div className="flex items-center gap-2.5 text-rose-600 dark:text-rose-400">
-                <AlertTriangle className="w-5 h-5 shrink-0" />
-                <h3 className="font-bold text-base text-neu-text">
-                  Confirm Account Deactivation
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={handleCloseDialog}
-                disabled={isDeactivating}
-                className="p-1 rounded-lg text-neu-muted hover:text-neu-text transition-colors cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+      <AlertDialog>
+        <AlertDialog.Backdrop
+          isOpen={isDialogOpen}
+          onOpenChange={handleDialogChange}
+        >
+          <AlertDialog.Container>
+            <AlertDialog.Dialog className="sm:max-w-md">
+              <AlertDialog.CloseTrigger />
+              <form onSubmit={(e) => void handleDeactivate(e)}>
+                <AlertDialog.Header>
+                  <AlertDialog.Icon status="danger" />
+                  <AlertDialog.Heading>
+                    Deactivate {user?.email ?? "your account"}?
+                  </AlertDialog.Heading>
+                </AlertDialog.Header>
+                <AlertDialog.Body className="space-y-4">
+                  <p>
+                    This disables your account and signs you out of every
+                    device. Enter your current password to authorize this
+                    action.
+                  </p>
 
-            <p className="text-xs text-neu-muted leading-relaxed">
-              You are about to deactivate account for{' '}
-              <strong className="text-neu-text">{user?.email}</strong>. Please enter your
-              current password to authorize this destructive operation.
-            </p>
+                  {errorMessage && (
+                    <Alert status="danger">
+                      <Alert.Indicator />
+                      <Alert.Content>
+                        <Alert.Title>Could not deactivate</Alert.Title>
+                        <Alert.Description>{errorMessage}</Alert.Description>
+                      </Alert.Content>
+                    </Alert>
+                  )}
 
-            {errorMessage && (
-              <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-500 text-xs font-medium animate-neu-enter">
-                {errorMessage}
-              </div>
-            )}
-
-            <form onSubmit={handleDeactivate} className="space-y-4">
-              <PasswordInput
-                label="Confirm Current Password"
-                value={currentPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-                placeholder="••••••••••••"
-                required
-                autoComplete="current-password"
-              />
-
-              <div className="flex items-center justify-end gap-2.5 pt-2">
-                <button
-                  type="button"
-                  onClick={handleCloseDialog}
-                  disabled={isDeactivating}
-                  className="py-2 px-4 rounded-xl text-xs font-semibold text-neu-muted hover:text-neu-text bg-neu-card border border-neu-border/40 hover:bg-neu-bg transition-all cursor-pointer disabled:opacity-50"
-                >
-                  Cancel
-                </button>
-
-                <div className="w-44">
-                  <AuthButton
+                  <TextField
+                    fullWidth
+                    isRequired
+                    value={currentPassword}
+                    onChange={setCurrentPassword}
+                    isDisabled={isDeactivating}
+                    autoComplete="current-password"
+                  >
+                    <Label>Confirm current password</Label>
+                    <InputGroup fullWidth>
+                      <InputGroup.Input
+                        type={showPassword ? "text" : "password"}
+                        placeholder="Enter current password"
+                      />
+                      <InputGroup.Suffix className="pr-1">
+                        <Button
+                          isIconOnly
+                          size="sm"
+                          variant="ghost"
+                          aria-label={
+                            showPassword ? "Hide password" : "Show password"
+                          }
+                          onPress={() => setShowPassword((v) => !v)}
+                        >
+                          {showPassword ? (
+                            <EyeOff className="size-4" />
+                          ) : (
+                            <Eye className="size-4" />
+                          )}
+                        </Button>
+                      </InputGroup.Suffix>
+                    </InputGroup>
+                  </TextField>
+                </AlertDialog.Body>
+                <AlertDialog.Footer>
+                  <Button
+                    slot="close"
+                    variant="tertiary"
+                    isDisabled={isDeactivating}
+                  >
+                    Cancel
+                  </Button>
+                  <Button
                     type="submit"
                     variant="danger"
-                    isLoading={isDeactivating}
-                    disabled={!currentPassword}
+                    isPending={isDeactivating}
+                    isDisabled={!currentPassword}
                   >
-                    Confirm Deactivation
-                  </AuthButton>
-                </div>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+                    Confirm deactivation
+                  </Button>
+                </AlertDialog.Footer>
+              </form>
+            </AlertDialog.Dialog>
+          </AlertDialog.Container>
+        </AlertDialog.Backdrop>
+      </AlertDialog>
     </div>
   );
 }

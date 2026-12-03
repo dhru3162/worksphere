@@ -16,11 +16,17 @@ type RegisterErrors = Partial<
   Record<"name" | "email" | "password" | "confirmPassword" | "general", string>
 >;
 
-export function RegisterScreen({ authError }: { authError?: string }) {
+export function RegisterScreen({
+  authError,
+  initialEmail = "",
+}: {
+  authError?: string;
+  initialEmail?: string;
+}) {
   const { register } = useAuth();
   const { googleUnavailable, githubUnavailable } = useOAuthFeedback(authError);
   const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);

@@ -1,3 +1,4 @@
+import { AvatarUrlService } from '../../infrastructure/storage/avatar-url.service.js';
 import {
   BadRequestException,
   ForbiddenException,
@@ -9,15 +10,17 @@ import { AppLoggerService } from '../../common/services/app-logger.service.js';
 import { CreateWorkspaceDto } from './dto/create-workspace.dto.js';
 import { UpdateWorkspaceDto } from './dto/update-workspace.dto.js';
 import { WorkspaceRole } from '../../generated/prisma/enums.js';
+import { resolvePermissions } from './workspace-permissions.js';
 
 @Injectable()
 export class WorkspacesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly logger: AppLoggerService,
+    private readonly avatars: AvatarUrlService,
   ) {}
 
-  private formatOwner(owner: {
+  private async formatOwner(owner: {
     id: string;
     name: string;
     email: string;
@@ -25,7 +28,7 @@ export class WorkspacesService {
   }) {
     return {
       ...owner,
-      avatarUrl: owner.avatarUrl ? `/api/avatars/${owner.id}` : null,
+      avatarUrl: await this.avatars.resolve(owner.avatarUrl),
     };
   }
 
@@ -78,8 +81,9 @@ export class WorkspacesService {
         name: workspace.name,
         description: workspace.description,
         ownerId: workspace.ownerId,
-        owner: this.formatOwner(workspace.owner),
+        owner: await this.formatOwner(workspace.owner),
         userRole: WorkspaceRole.OWNER,
+        permissions: resolvePermissions(WorkspaceRole.OWNER, false, []),
         memberCount: 1,
         projectCount: 0,
         createdAt: workspace.createdAt,
@@ -119,6 +123,8 @@ export class WorkspacesService {
           select: {
             role: true,
             joinedAt: true,
+            customPermissions: true,
+            permissions: true,
           },
         },
         _count: {
@@ -133,25 +139,32 @@ export class WorkspacesService {
       },
     });
 
-    return workspaces.map((ws) => {
-      const userRole =
-        ws.ownerId === userId
-          ? WorkspaceRole.OWNER
-          : ws.members[0]?.role || WorkspaceRole.MEMBER;
+    return Promise.all(
+      workspaces.map(async (ws) => {
+        const userRole =
+          ws.ownerId === userId
+            ? WorkspaceRole.OWNER
+            : ws.members[0]?.role || WorkspaceRole.MEMBER;
 
-      return {
-        id: ws.id,
-        name: ws.name,
-        description: ws.description,
-        ownerId: ws.ownerId,
-        owner: this.formatOwner(ws.owner),
-        userRole,
-        memberCount: ws._count.members,
-        projectCount: ws._count.projects,
-        createdAt: ws.createdAt,
-        updatedAt: ws.updatedAt,
-      };
-    });
+        return {
+          id: ws.id,
+          name: ws.name,
+          description: ws.description,
+          ownerId: ws.ownerId,
+          owner: await this.formatOwner(ws.owner),
+          userRole,
+          permissions: resolvePermissions(
+            userRole,
+            ws.members[0]?.customPermissions ?? false,
+            ws.members[0]?.permissions ?? [],
+          ),
+          memberCount: ws._count.members,
+          projectCount: ws._count.projects,
+          createdAt: ws.createdAt,
+          updatedAt: ws.updatedAt,
+        };
+      }),
+    );
   }
 
   /**
@@ -178,6 +191,8 @@ export class WorkspacesService {
           select: {
             role: true,
             joinedAt: true,
+            customPermissions: true,
+            permissions: true,
           },
         },
         _count: {
@@ -200,17 +215,20 @@ export class WorkspacesService {
       throw new ForbiddenException('You do not have access to this workspace');
     }
 
-    const userRole = isOwner
-      ? WorkspaceRole.OWNER
-      : workspace.members[0].role;
+    const userRole = isOwner ? WorkspaceRole.OWNER : workspace.members[0].role;
 
     return {
       id: workspace.id,
       name: workspace.name,
       description: workspace.description,
       ownerId: workspace.ownerId,
-      owner: this.formatOwner(workspace.owner),
+      owner: await this.formatOwner(workspace.owner),
       userRole,
+      permissions: resolvePermissions(
+        userRole,
+        workspace.members[0]?.customPermissions ?? false,
+        workspace.members[0]?.permissions ?? [],
+      ),
       memberCount: workspace._count.members,
       projectCount: workspace._count.projects,
       createdAt: workspace.createdAt,
@@ -258,7 +276,7 @@ export class WorkspacesService {
       include: {
         members: {
           where: { userId },
-          select: { role: true },
+          select: { role: true, customPermissions: true, permissions: true },
         },
         _count: {
           select: {
@@ -322,8 +340,13 @@ export class WorkspacesService {
       name: updated.name,
       description: updated.description,
       ownerId: updated.ownerId,
-      owner: updated.owner,
+      owner: await this.formatOwner(updated.owner),
       userRole: effectiveRole,
+      permissions: resolvePermissions(
+        effectiveRole,
+        workspace.members[0]?.customPermissions ?? false,
+        workspace.members[0]?.permissions ?? [],
+      ),
       memberCount: updated._count.members,
       projectCount: updated._count.projects,
       createdAt: updated.createdAt,

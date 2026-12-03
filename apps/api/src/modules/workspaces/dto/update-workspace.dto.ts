@@ -17,7 +17,9 @@ export class UpdateWorkspaceDto {
   @IsOptional()
   @IsString({ message: 'Workspace name must be a string' })
   @IsNotEmpty({ message: 'Workspace name cannot be empty when provided' })
-  @MinLength(2, { message: 'Workspace name must be at least 2 characters long' })
+  @MinLength(2, {
+    message: 'Workspace name must be at least 2 characters long',
+  })
   @MaxLength(100, { message: 'Workspace name cannot exceed 100 characters' })
   name?: string;
 

@@ -15,6 +15,7 @@ import { randomBytes, randomUUID } from 'crypto';
 import { RequestEmailChangeDto } from './dto/request-email-change.dto.js';
 import { DeactivateAccountDto } from './dto/deactivate-account.dto.js';
 import { StorageService } from '../../infrastructure/storage/storage.service.js';
+import { AvatarUrlService } from '../../infrastructure/storage/avatar-url.service.js';
 import { AppLoggerService } from '../../common/services/app-logger.service.js';
 import { fileTypeFromBuffer } from 'file-type';
 
@@ -26,6 +27,7 @@ export class UsersService {
     private readonly emailService: EmailService,
     private readonly tokenService: TokenService,
     private readonly storageService: StorageService,
+    private readonly avatars: AvatarUrlService,
     private readonly logger: AppLoggerService,
   ) {}
 
@@ -57,47 +59,14 @@ export class UsersService {
     if (!profile.avatarUrl) {
       return profile;
     }
-
-    const key = this.extractStorageKey(profile.avatarUrl);
-    if (!key) {
-      return profile;
-    }
-
-    try {
-      const signedUrl = await this.storageService.getSignedFileUrl(key, 86400); // 24 hours
-      return {
-        ...profile,
-        avatarUrl: signedUrl,
-      };
-    } catch (error) {
-      this.logger.warn(
-        `Failed to generate signed avatar URL for key ${key}: ${error instanceof Error ? error.message : String(error)}`,
-        UsersService.name,
-      );
-      return profile;
-    }
+    return {
+      ...profile,
+      avatarUrl: await this.avatars.resolve(profile.avatarUrl),
+    };
   }
 
-  private extractStorageKey(
-    urlOrKey: string | null | undefined,
-  ): string | null {
-    if (!urlOrKey) return null;
-    if (urlOrKey.startsWith('s3://')) {
-      return urlOrKey.replace(/^s3:\/\/[^/]+\//, '');
-    }
-    if (urlOrKey.startsWith('http://') || urlOrKey.startsWith('https://')) {
-      try {
-        const parsed = new URL(urlOrKey);
-        const parts = parsed.pathname.split('/').filter(Boolean);
-        if (parts[0] === this.storageService.getBucketName()) {
-          return parts.slice(1).join('/');
-        }
-        return parts.join('/');
-      } catch {
-        return urlOrKey;
-      }
-    }
-    return urlOrKey;
+  private extractStorageKey(urlOrKey: string | null | undefined) {
+    return this.avatars.extractKey(urlOrKey);
   }
 
   async getProfile(user: AuthenticatedUser) {

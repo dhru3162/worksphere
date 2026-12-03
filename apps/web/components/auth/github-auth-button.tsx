@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
-import { Button } from "@repo/ui/button";
+import { Button } from "@heroui/react";
 import { getGithubAuthUrl, githubAuthEnabled } from "../../lib/auth-config";
 import { notify } from "../ui/toast-provider";
 
@@ -42,10 +42,10 @@ export function GithubAuthButton({
   };
   return (
     <Button
-      variant="unstyled"
+      variant="secondary"
       className="google-auth-button cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 aria-busy:cursor-wait"
-      onClick={start}
-      disabled={redirecting || unavailable}
+      onPress={start}
+      isDisabled={redirecting || unavailable}
       aria-busy={redirecting}
       title={
         unavailable

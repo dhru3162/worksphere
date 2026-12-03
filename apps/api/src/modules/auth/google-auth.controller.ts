@@ -7,7 +7,7 @@ import { GoogleAuthStartDto } from './dto/google-auth-start.dto.js';
 import {
   GOOGLE_STATE_COOKIE,
   getGoogleStateCookieOptions,
-  getRefreshTokenCookieOptions,
+  setSessionCookies,
 } from './auth-cookie.util.js';
 
 @ApiTags('Authentication')
@@ -71,11 +71,7 @@ export class GoogleAuthController {
       req.ip || req.socket.remoteAddress,
     );
     if (result.refreshToken) {
-      res.cookie(
-        'refreshToken',
-        result.refreshToken,
-        getRefreshTokenCookieOptions(),
-      );
+      setSessionCookies(res, result.refreshToken);
     }
     res.redirect(302, result.redirectUrl);
   }

@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import React from 'react';
-import { Check, X } from 'lucide-react';
+import React from "react";
+import { Check, X } from "lucide-react";
 
 interface PasswordStrengthProps {
   password: string;
@@ -11,12 +11,12 @@ export function PasswordStrength({ password }: PasswordStrengthProps) {
   if (!password) return null;
 
   const requirements = [
-    { label: 'At least 12 characters', met: password.length >= 12 },
-    { label: 'Contains uppercase letter', met: /[A-Z]/.test(password) },
-    { label: 'Contains lowercase letter', met: /[a-z]/.test(password) },
-    { label: 'Contains a number', met: /[0-9]/.test(password) },
+    { label: "At least 12 characters", met: password.length >= 12 },
+    { label: "Contains uppercase letter", met: /[A-Z]/.test(password) },
+    { label: "Contains lowercase letter", met: /[a-z]/.test(password) },
+    { label: "Contains a number", met: /[0-9]/.test(password) },
     {
-      label: 'Contains special symbol',
+      label: "Contains special symbol",
       met: /[^A-Za-z0-9]/.test(password),
     },
   ];
@@ -24,12 +24,11 @@ export function PasswordStrength({ password }: PasswordStrengthProps) {
   const score = requirements.filter((r) => r.met).length;
 
   const getStrengthBar = () => {
-    if (score <= 1) return { width: '20%', color: 'bg-rose-500', text: 'Weak' };
-    if (score <= 3)
-      return { width: '60%', color: 'bg-amber-500', text: 'Moderate' };
+    if (score <= 1) return { width: "20%", color: "bg-danger", text: "Weak" };
+    if (score <= 3) return { width: "60%", color: "bg-ink", text: "Moderate" };
     if (score === 4)
-      return { width: '80%', color: 'bg-emerald-500', text: 'Strong' };
-    return { width: '100%', color: 'bg-indigo-500', text: 'Very Strong' };
+      return { width: "80%", color: "bg-success", text: "Strong" };
+    return { width: "100%", color: "bg-success", text: "Very Strong" };
   };
 
   const strength = getStrengthBar();
@@ -37,12 +36,12 @@ export function PasswordStrength({ password }: PasswordStrengthProps) {
   return (
     <div className="w-full space-y-2 pt-1 animate-neu-enter">
       {/* Visual meter bar */}
-      <div className="flex items-center justify-between text-xs text-neu-muted">
+      <div className="flex items-center justify-between text-xs text-muted">
         <span>Password strength</span>
-        <span className="font-semibold text-neu-text">{strength.text}</span>
+        <span className="font-semibold text-foreground">{strength.text}</span>
       </div>
 
-      <div className="w-full h-1.5 rounded-full bg-neu-card shadow-neu-inset overflow-hidden">
+      <div className="w-full h-1.5 rounded-full bg-surface overflow-hidden">
         <div
           className={`h-full transition-all duration-300 rounded-full ${strength.color}`}
           style={{ width: strength.width }}
@@ -55,7 +54,7 @@ export function PasswordStrength({ password }: PasswordStrengthProps) {
           <div
             key={i}
             className={`flex items-center gap-1.5 text-xs transition-colors duration-200 ${
-              req.met ? 'text-emerald-500 font-medium' : 'text-neu-muted/70'
+              req.met ? "text-success font-medium" : "text-muted/70"
             }`}
           >
             {req.met ? (

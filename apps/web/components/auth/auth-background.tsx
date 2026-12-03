@@ -46,29 +46,19 @@ export function AuthBackground({
       document.documentElement.scrollHeight || window.innerHeight;
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    let dotFill = "rgba(255, 255, 255, 0.085)";
-    let guideStroke = "rgba(255, 255, 255, 0.036)";
-    let neutralRgb = "244, 244, 245";
-    let accentRgb = "226, 99, 61";
+    let dotFill = "transparent";
+    let guideStroke = "transparent";
+    let neutralRgb = "";
+    let accentRgb = "";
 
     function syncThemeColors() {
       const styles = getComputedStyle(document.documentElement);
       dotFill =
-        styles.getPropertyValue("--grid-dot-rgba").trim() ||
-        (resolvedTheme === "dark"
-          ? "rgba(255, 255, 255, 0.085)"
-          : "rgba(24, 24, 27, 0.09)");
+        styles.getPropertyValue("--grid-dot-rgba").trim() || "transparent";
       guideStroke =
-        styles.getPropertyValue("--grid-guide-rgba").trim() ||
-        (resolvedTheme === "dark"
-          ? "rgba(255, 255, 255, 0.036)"
-          : "rgba(24, 24, 27, 0.04)");
-      neutralRgb =
-        styles.getPropertyValue("--pulse-neutral-rgb").trim() ||
-        (resolvedTheme === "dark" ? "244, 244, 245" : "20, 20, 22");
-      accentRgb =
-        styles.getPropertyValue("--pulse-accent-rgb").trim() ||
-        (resolvedTheme === "dark" ? "226, 99, 61" : "200, 75, 40");
+        styles.getPropertyValue("--grid-guide-rgba").trim() || "transparent";
+      neutralRgb = styles.getPropertyValue("--pulse-neutral-rgb").trim();
+      accentRgb = styles.getPropertyValue("--pulse-accent-rgb").trim();
     }
 
     syncThemeColors();
@@ -621,12 +611,12 @@ export function AuthBackground({
         aria-hidden="true"
       />
       <div
-        className="cursor-ring pointer-events-none fixed top-0 left-0 z-[9998] size-7 rounded-full border border-border-strong bg-transparent opacity-0 will-change-[transform,width,height,opacity] transition-[opacity,width,height,border-color,background-color] duration-[220ms] ease-[var(--ease-spring)] [&.is-visible]:opacity-100 [&.is-hovering]:size-[42px] [&.is-hovering]:border-brand [&.is-hovering]:bg-brand-soft motion-reduce:hidden [@media(pointer:coarse)]:hidden"
+        className="cursor-ring pointer-events-none fixed top-0 left-0 z-[9998] size-7 rounded-full border border-border-strong bg-transparent opacity-0 will-change-[transform,width,height,opacity] transition-[opacity,width,height,border-color,background-color] duration-[220ms] ease-[var(--ease-spring)] [&.is-visible]:opacity-100 [&.is-hovering]:size-[42px] [&.is-hovering]:border-ink [&.is-hovering]:bg-soft motion-reduce:hidden [@media(pointer:coarse)]:hidden"
         ref={cursorRingRef}
         aria-hidden="true"
       />
       <div
-        className="cursor-dot pointer-events-none fixed top-0 left-0 z-[9998] size-1 rounded-full bg-brand opacity-0 will-change-[transform,opacity] transition-opacity duration-[220ms] [&.is-visible]:opacity-100 motion-reduce:hidden [@media(pointer:coarse)]:hidden"
+        className="cursor-dot pointer-events-none fixed top-0 left-0 z-[9998] size-1 rounded-full bg-ink opacity-0 will-change-[transform,opacity] transition-opacity duration-[220ms] [&.is-visible]:opacity-100 motion-reduce:hidden [@media(pointer:coarse)]:hidden"
         ref={cursorDotRef}
         aria-hidden="true"
       />

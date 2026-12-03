@@ -1,222 +1,168 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
-import {
-  Briefcase,
-  ChevronDown,
-  Check,
-  Plus,
-  Shield,
-  Layers,
-  Settings as SettingsIcon,
-} from "lucide-react";
+import { Button, Popover, SearchField } from "@heroui/react";
+import { Check, ChevronsUpDown, Plus, Settings } from "lucide-react";
 import { useWorkspace } from "../../hooks/use-workspace";
+import { WorkspaceMark } from "../ui/workspace-mark";
+import { cn } from "../../lib/cn";
 import { CreateWorkspaceDialog } from "./create-workspace-dialog";
 import type { WorkspaceRole } from "../../types/workspace";
 
-function getRoleBadge(role?: WorkspaceRole) {
-  switch (role) {
-    case "OWNER":
-      return {
-        label: "Owner",
-        color:
-          "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30",
-      };
-    case "ADMIN":
-      return {
-        label: "Admin",
-        color:
-          "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/30",
-      };
-    case "MEMBER":
-      return {
-        label: "Member",
-        color:
-          "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30",
-      };
-    case "GUEST":
-      return {
-        label: "Guest",
-        color:
-          "bg-zinc-500/10 text-zinc-600 dark:text-zinc-400 border-zinc-500/30",
-      };
-    default:
-      return {
-        label: "Member",
-        color:
-          "bg-zinc-500/10 text-zinc-600 dark:text-zinc-400 border-zinc-500/30",
-      };
-  }
-}
+const ROLE_LABEL: Record<WorkspaceRole, string> = {
+  OWNER: "Owner",
+  ADMIN: "Admin",
+  MEMBER: "Member",
+  GUEST: "Guest",
+};
 
-export function WorkspaceSwitcher() {
+const rowClass =
+  "flex w-full cursor-pointer items-center gap-2.5 rounded-control px-2.5 py-2 text-left text-sm outline-none transition-colors hover:bg-default focus-visible:bg-default";
+
+/**
+ * Workspace picker. `sidebar` is a full-width card that opens downward;
+ * `header` is a compact trigger that opens downward.
+ */
+export function WorkspaceSwitcher({
+  variant = "sidebar",
+}: {
+  variant?: "header" | "sidebar";
+}) {
   const { workspaces, currentWorkspace, selectWorkspace, isLoading } =
     useWorkspace();
-  const [isOpen, setIsOpen] = useState(false);
-  const [createModalOpen, setCreateModalOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const sidebar = variant === "sidebar";
 
-  // Close dropdown when clicking outside
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
-      ) {
-        setIsOpen(false);
-      }
-    }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+  const term = query.trim().toLowerCase();
+  const filtered = workspaces.filter((ws) =>
+    ws.name.toLowerCase().includes(term),
+  );
 
-  const roleBadge = getRoleBadge(currentWorkspace?.userRole);
+  const name = isLoading
+    ? "Loading…"
+    : (currentWorkspace?.name ?? "Select workspace");
 
   return (
     <>
-      <div className="relative" ref={dropdownRef}>
-        {/* Trigger Button */}
-        <button
-          type="button"
-          onClick={() => setIsOpen(!isOpen)}
-          aria-haspopup="true"
-          aria-expanded={isOpen}
-          className="w-full text-left p-3.5 rounded-2xl bg-neu-bg shadow-neu-inset hover:shadow-neu-raised-sm border border-neu-border/20 transition-all cursor-pointer group"
+      <Popover isOpen={open} onOpenChange={setOpen}>
+        <Button
+          variant="secondary"
+          className={cn(
+            "h-auto justify-start gap-2.5 text-left",
+            sidebar
+              ? "w-full border border-border bg-background p-2"
+              : "max-w-60 py-1.5 pl-1.5 pr-2.5",
+          )}
         >
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 min-w-0">
-              <div className="w-6 h-6 rounded-xl bg-neu-card shadow-neu-raised-sm flex items-center justify-center shrink-0 text-neu-accent">
-                <Briefcase className="w-3.5 h-3.5" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="text-[11px] font-bold text-neu-text truncate group-hover:text-neu-accent transition-colors">
-                  {isLoading
-                    ? "Loading..."
-                    : currentWorkspace?.name || "No Workspace Selected"}
-                </p>
-              </div>
-            </div>
-
-            <ChevronDown
-              className={`w-3.5 h-3.5 text-neu-muted transition-transform shrink-0 ${
-                isOpen ? "rotate-180" : ""
-              }`}
-            />
-          </div>
-
-          <div className="flex items-center justify-between mt-2 text-[10px] text-neu-muted font-medium">
-            <span className="flex items-center gap-1">
-              <Shield className="w-3 h-3 text-emerald-500" />
-              {currentWorkspace ? "Active" : "Empty"}
-            </span>
-            {currentWorkspace && (
-              <span
-                className={`px-1.5 py-0.5 rounded-md text-[9px] font-bold border uppercase tracking-wider ${roleBadge.color}`}
-              >
-                {roleBadge.label}
+          <WorkspaceMark
+            name={currentWorkspace?.name ?? "?"}
+            size={sidebar ? "md" : "sm"}
+          />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-semibold">{name}</span>
+            {sidebar && currentWorkspace && (
+              <span className="block truncate text-xs font-normal text-muted">
+                {ROLE_LABEL[currentWorkspace.userRole]} ·{" "}
+                {currentWorkspace.memberCount}{" "}
+                {currentWorkspace.memberCount === 1 ? "member" : "members"}
               </span>
             )}
-          </div>
-        </button>
+          </span>
+          <ChevronsUpDown className="size-3.5 shrink-0 text-muted" />
+        </Button>
 
-        {/* Dropdown Menu */}
-        {isOpen && (
-          <div className="absolute left-0 right-0 top-full mt-2 z-40 bg-neu-card rounded-2xl p-2 shadow-neu-raised border border-neu-border/40 space-y-1.5 animate-neu-enter min-w-55">
-            <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-neu-muted">
-              Workspaces ({workspaces.length})
-            </div>
+        <Popover.Content
+          placement="bottom start"
+          offset={8}
+          className="w-72 max-w-[calc(100vw-2rem)] p-1.5"
+        >
+          <Popover.Dialog className="space-y-1.5 outline-none">
+            <SearchField
+              aria-label="Search workspaces"
+              value={query}
+              onChange={setQuery}
+              autoFocus
+            >
+              <SearchField.Group>
+                <SearchField.SearchIcon />
+                <SearchField.Input placeholder="Search workspaces" />
+                <SearchField.ClearButton />
+              </SearchField.Group>
+            </SearchField>
 
-            {/* List */}
-            <div className="max-h-48 overflow-y-auto space-y-1 pr-1">
-              {workspaces.map((ws) => {
-                const isSelected = ws.id === currentWorkspace?.id;
-                const badge = getRoleBadge(ws.userRole);
+            <p className="px-2.5 pt-1 text-xs font-medium text-muted">
+              Your workspaces
+            </p>
 
+            <ul className="max-h-56 space-y-0.5 overflow-y-auto">
+              {filtered.map((ws) => {
+                const selected = ws.id === currentWorkspace?.id;
                 return (
-                  <button
-                    key={ws.id}
-                    type="button"
-                    onClick={() => {
-                      selectWorkspace(ws);
-                      setIsOpen(false);
-                    }}
-                    className={`w-full flex items-center justify-between p-2 rounded-xl text-left text-xs transition-all cursor-pointer ${
-                      isSelected
-                        ? "bg-neu-accent text-white dark:text-zinc-950 font-bold shadow-neu-button"
-                        : "text-neu-text hover:bg-neu-bg"
-                    }`}
-                  >
-                    <div className="flex items-center gap-2 min-w-0 flex-1">
-                      <Briefcase className="w-3.5 h-3.5 shrink-0" />
-                      <span className="truncate">{ws.name}</span>
-                    </div>
-
-                    <div className="flex items-center gap-1.5 shrink-0 ml-2">
-                      <span
-                        className={`text-[9px] px-1.5 py-0.2 rounded border font-semibold ${
-                          isSelected
-                            ? "bg-white/20 text-white dark:text-zinc-950 border-transparent"
-                            : badge.color
-                        }`}
-                      >
-                        {badge.label}
+                  <li key={ws.id}>
+                    <button
+                      type="button"
+                      className={cn(rowClass, selected && "bg-soft")}
+                      onClick={() => {
+                        selectWorkspace(ws);
+                        setOpen(false);
+                      }}
+                    >
+                      <WorkspaceMark name={ws.name} size="sm" />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-medium">
+                          {ws.name}
+                        </span>
+                        <span className="block text-xs text-muted">
+                          {ROLE_LABEL[ws.userRole]}
+                        </span>
                       </span>
-                      {isSelected && <Check className="w-3.5 h-3.5" />}
-                    </div>
-                  </button>
+                      {selected && (
+                        <Check className="size-4 shrink-0 text-ink" />
+                      )}
+                    </button>
+                  </li>
                 );
               })}
-
-              {workspaces.length === 0 && (
-                <div className="p-3 text-center text-xs text-neu-muted">
-                  No workspaces found
-                </div>
+              {filtered.length === 0 && (
+                <li className="px-2.5 py-3 text-center text-sm text-muted">
+                  {workspaces.length === 0 ? "No workspaces yet" : "No matches"}
+                </li>
               )}
-            </div>
+            </ul>
 
-            <div className="border-t border-neu-border/30 pt-1.5 space-y-1">
-              {/* Create Workspace action */}
+            <div className="space-y-0.5 border-t border-separator pt-1.5">
               <button
                 type="button"
+                className={cn(rowClass, "font-medium text-ink")}
                 onClick={() => {
-                  setIsOpen(false);
-                  setCreateModalOpen(true);
+                  setOpen(false);
+                  setCreateOpen(true);
                 }}
-                className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-neu-accent hover:bg-neu-bg transition-colors cursor-pointer"
               >
-                <Plus className="w-3.5 h-3.5" />
-                <span>Create Workspace</span>
+                <Plus className="size-4" />
+                New workspace
               </button>
-
-              {/* View all workspaces */}
-              <Link
-                href="/workspaces"
-                onClick={() => setIsOpen(false)}
-                className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-neu-muted hover:text-neu-text hover:bg-neu-bg transition-colors"
-              >
-                <Layers className="w-3.5 h-3.5" />
-                <span>All Workspaces</span>
-              </Link>
-
               {currentWorkspace && (
                 <Link
-                  href={`/workspaces/${currentWorkspace.id}`}
-                  onClick={() => setIsOpen(false)}
-                  className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-neu-muted hover:text-neu-text hover:bg-neu-bg transition-colors"
+                  href="/settings/workspace"
+                  className={cn(rowClass, "text-muted hover:text-foreground")}
+                  onClick={() => setOpen(false)}
                 >
-                  <SettingsIcon className="w-3.5 h-3.5" />
-                  <span>Workspace Settings</span>
+                  <Settings className="size-4" />
+                  Workspace settings
                 </Link>
               )}
             </div>
-          </div>
-        )}
-      </div>
+          </Popover.Dialog>
+        </Popover.Content>
+      </Popover>
 
       <CreateWorkspaceDialog
-        isOpen={createModalOpen}
-        onClose={() => setCreateModalOpen(false)}
+        isOpen={createOpen}
+        onClose={() => setCreateOpen(false)}
       />
     </>
   );

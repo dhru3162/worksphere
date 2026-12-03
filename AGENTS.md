@@ -286,6 +286,14 @@ Exceptions caught by `HttpExceptionFilter` return the appropriate HTTP error cod
 
 ---
 
+## 8b. Frontend UI Standard
+
+- `apps/web` UI is built with **HeroUI v3** on Tailwind v4 using the brand tokens in `apps/web/app/globals.css`.
+- Before any UI work, follow the `worksphere-ui-design` skill: `apps/web/.claude/skills/worksphere-ui-design/SKILL.md`.
+- Do not introduce another UI kit or icon library; icons are `lucide-react`.
+
+---
+
 ## 9. Development Workflow & Engineering Standards
 
 7. **Follow the Existing Architecture**:
@@ -297,3 +305,8 @@ Exceptions caught by `HttpExceptionFilter` return the appropriate HTTP error cod
    - Do NOT add testing tasks, test scripts, or test suites unless explicitly requested by the user.
 10. **Verification**:
     - Verify changes using `pnpm lint` and `pnpm check-types` to ensure clean compilation and type safety across all workspaces.
+
+
+## Supplied website design system
+
+All `apps/web` pages follow **Forest on Obsidian / Linen**, using only the supplied palette variables in `app/globals.css`. Read the maintained `worksphere-ui-design` skill and its palette table before UI work. This replaces the prior Ember palette, typography and radius guidance. No new color hues or per-page hardcoded colors.
