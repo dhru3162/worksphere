@@ -58,7 +58,7 @@ worksphere/
 │   │   └── AGENTS.md            # Backend-specific architecture instructions
 │   └── web/                     # Frontend Next.js application (App Router)
 ├── packages/
-│   ├── ui/                      # Shared reusable UI component library (@repo/ui)
+│   ├── ui/                      # Shared reusable UI component library (worksphere-ui)
 │   ├── types/                   # Shared TypeScript models, contracts, DTO types (@repo/types)
 │   ├── typescript-config/       # Base and target tsconfig presets (@repo/typescript-config)
 │   └── eslint-config/           # Monorepo linting configurations (@repo/eslint-config)
@@ -243,7 +243,7 @@ Exceptions caught by `HttpExceptionFilter` return the appropriate HTTP error cod
 
 1. **Dependency Management**:
    - Use `pnpm` exclusively. Never use `npm` or `yarn`.
-   - Workspace packages are declared as dependencies via `workspace:*` (e.g., `"@repo/ui": "workspace:*"`).
+   - Workspace packages are declared as dependencies via `workspace:*` (e.g., `"worksphere-ui": "workspace:*"`).
    - Install packages in the appropriate workspace using the `--filter` flag:
      `pnpm --filter api add <package>` or `pnpm --filter web add <package>`.
 2. **Turborepo Pipelines**:
@@ -310,3 +310,8 @@ Exceptions caught by `HttpExceptionFilter` return the appropriate HTTP error cod
 ## Supplied website design system
 
 All `apps/web` pages follow **Forest on Obsidian / Linen**, using only the supplied palette variables in `app/globals.css`. Read the maintained `worksphere-ui-design` skill and its palette table before UI work. This replaces the prior Ember palette, typography and radius guidance. No new color hues or per-page hardcoded colors.
+
+
+## Shared overlay components
+
+Modal, AlertDialog, Drawer, Dropdown and Popover come from the local **`worksphere-ui`** package in `packages/ui`. These are custom native React components, with no UI-library dependency in that package. Use their explicit Trigger and heading/body/footer parts, and retain roots while toggling `isOpen` so exits animate. Other existing app primitives may continue using HeroUI. The palette remains defined in `apps/web/app/globals.css`.

@@ -2,8 +2,8 @@
 
 import { useState, type FormEvent } from "react";
 import { ArrowRight, Check, Eye, EyeOff, Loader2 } from "lucide-react";
-import { Button } from "@repo/ui/button";
-import { Input } from "@repo/ui/input";
+import { Button } from "worksphere-ui/button";
+import { Input } from "worksphere-ui/input";
 import { AuthBranding } from "./auth-branding";
 import { AuthRouteLink } from "./auth-route-link";
 import { GoogleAuthButton } from "./google-auth-button";

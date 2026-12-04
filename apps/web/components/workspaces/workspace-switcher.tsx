@@ -1,8 +1,10 @@
 "use client";
 
+import { Popover } from "worksphere-ui/popover";
+
 import React, { useState } from "react";
 import Link from "next/link";
-import { Button, Popover, SearchField } from "@heroui/react";
+import { Button, SearchField } from "@heroui/react";
 import { Check, ChevronsUpDown, Plus, Settings } from "lucide-react";
 import { useWorkspace } from "../../hooks/use-workspace";
 import { WorkspaceMark } from "../ui/workspace-mark";
@@ -48,10 +50,9 @@ export function WorkspaceSwitcher({
   return (
     <>
       <Popover isOpen={open} onOpenChange={setOpen}>
-        <Button
-          variant="secondary"
+        <Popover.Trigger
           className={cn(
-            "h-auto justify-start gap-2.5 text-left",
+            "ws-trigger h-auto justify-start gap-2.5 text-left",
             sidebar
               ? "w-full border border-border bg-background p-2"
               : "max-w-60 py-1.5 pl-1.5 pr-2.5",
@@ -72,14 +73,17 @@ export function WorkspaceSwitcher({
             )}
           </span>
           <ChevronsUpDown className="size-3.5 shrink-0 text-muted" />
-        </Button>
+        </Popover.Trigger>
 
         <Popover.Content
           placement="bottom start"
           offset={8}
           className="w-72 max-w-[calc(100vw-2rem)] p-1.5"
         >
-          <Popover.Dialog className="space-y-1.5 outline-none">
+          <Popover.Dialog
+            aria-label="Choose workspace"
+            className="space-y-1.5 outline-none"
+          >
             <SearchField
               aria-label="Search workspaces"
               value={query}

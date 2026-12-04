@@ -1,0 +1,782 @@
+/*
+ * WorkSphere overlays. Import once in the consuming application's global CSS.
+ * All colors resolve from the consuming app's palette; this package owns no hues.
+ * Presence state keeps closing overlays mounted until exit motion completes.
+ */
+:root {
+  --ws-overlay-enter: 240ms;
+  --ws-overlay-exit: 180ms;
+  --ws-drawer-enter: 300ms;
+  --ws-drawer-exit: 240ms;
+  --ws-floating-enter: 180ms;
+  --ws-floating-exit: 140ms;
+  --ws-overlay-ease-in: cubic-bezier(0.08, 0.82, 0.17, 1);
+  --ws-overlay-ease-out: cubic-bezier(0.78, 0.14, 0.15, 0.86);
+  --ws-overlay-padding: 24px;
+}
+
+.ws-dialog-host {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  overflow: hidden;
+}
+.ws-dialog-host::backdrop {
+  background: transparent;
+}
+.ws-dialog-host:not([open]) {
+  display: none;
+}
+.ws-overlay-backdrop {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  inset: 0;
+  padding: 16px;
+  overflow: hidden;
+}
+.ws-modal-motion {
+  display: flex;
+  justify-content: center;
+  width: min(100%, 560px);
+  max-height: calc(100dvh - 32px);
+  pointer-events: none;
+}
+.ws-modal-motion[data-size="xs"] {
+  width: min(100%, 360px);
+}
+.ws-modal-motion[data-size="sm"] {
+  width: min(100%, 440px);
+}
+.ws-modal-motion[data-size="lg"] {
+  width: min(100%, 800px);
+}
+.ws-modal-motion:is([data-size="cover"], [data-size="full"]) {
+  width: 100%;
+  height: 100%;
+}
+.ws-modal-motion[data-size="full"] {
+  max-height: none;
+}
+.ws-overlay-backdrop:has(> .ws-modal-motion[data-size="full"]) {
+  padding: 0;
+}
+.ws-modal-motion[data-size="full"] > .ws-dialog {
+  border: 0;
+  border-radius: 0;
+}
+.ws-modal-motion[data-placement="top"] {
+  align-self: flex-start;
+  margin-block: 32px;
+}
+.ws-modal-motion[data-placement="bottom"] {
+  align-self: flex-end;
+}
+.ws-overlay-backdrop:has(> .ws-modal-motion[data-scroll="outside"]) {
+  align-items: flex-start;
+  overflow: auto;
+}
+.ws-modal-motion[data-scroll="outside"] {
+  max-height: none;
+  flex-shrink: 0;
+  margin-block: auto;
+}
+.ws-modal-motion[data-scroll="outside"] .ws-overlay-body {
+  overflow: visible;
+}
+.ws-dialog {
+  position: relative;
+  width: 100%;
+  max-height: inherit;
+  pointer-events: auto;
+}
+.ws-dialog[data-size="xs"] {
+  max-width: 360px;
+}
+.ws-dialog[data-size="sm"] {
+  max-width: 440px;
+}
+.ws-dialog[data-size="lg"] {
+  max-width: 800px;
+}
+.ws-overlay-header {
+  display: flex;
+  flex-direction: column;
+}
+.ws-overlay-body {
+  flex: 1 1 auto;
+}
+.ws-overlay-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+.ws-overlay-close {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.ws-overlay-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--ink);
+  background: var(--soft);
+}
+.ws-overlay-icon[data-status="danger"] {
+  color: var(--bad);
+  background: color-mix(in srgb, var(--bad) 10%, transparent);
+}
+.ws-overlay-icon[data-status="success"] {
+  color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 10%, transparent);
+}
+.ws-overlay-close:focus-visible,
+.ws-floating-trigger:focus-visible,
+.ws-dropdown-item:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.ws-floating-trigger {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.ws-floating-trigger:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.ws-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text2);
+  font-size: 14px;
+}
+.ws-trigger:hover {
+  background: var(--raised);
+  color: var(--text);
+}
+.ws-trigger--icon {
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+  border-color: transparent;
+}
+.ws-drawer-backdrop {
+  padding: 0;
+}
+.ws-drawer-motion {
+  display: flex;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.ws-drawer-motion[data-placement="left"] {
+  justify-content: flex-start;
+}
+.ws-drawer-motion[data-placement="right"] {
+  justify-content: flex-end;
+}
+.ws-drawer-motion[data-placement="top"] {
+  align-items: flex-start;
+}
+.ws-drawer-motion[data-placement="bottom"] {
+  align-items: flex-end;
+}
+.ws-drawer-dialog {
+  position: relative;
+  pointer-events: auto;
+  width: min(420px, 90vw);
+  height: 100%;
+}
+.ws-drawer-dialog:is([data-placement="top"], [data-placement="bottom"]) {
+  width: 100%;
+  height: auto;
+  max-height: 85dvh;
+}
+.ws-drawer-motion[data-entering] > .ws-drawer-dialog {
+  animation-duration: var(--ws-drawer-enter);
+  animation-timing-function: var(--ws-overlay-ease-in);
+}
+.ws-drawer-motion[data-exiting] > .ws-drawer-dialog {
+  animation-duration: var(--ws-drawer-exit);
+  animation-timing-function: var(--ws-overlay-ease-out);
+}
+.ws-drawer-motion[data-placement="left"][data-entering] > .ws-drawer-dialog {
+  animation-name: ws-drawer-left-in;
+}
+.ws-drawer-motion[data-placement="left"][data-exiting] > .ws-drawer-dialog {
+  animation-name: ws-drawer-left-out;
+}
+.ws-drawer-motion[data-placement="right"][data-entering] > .ws-drawer-dialog {
+  animation-name: ws-drawer-right-in;
+}
+.ws-drawer-motion[data-placement="right"][data-exiting] > .ws-drawer-dialog {
+  animation-name: ws-drawer-right-out;
+}
+.ws-drawer-motion[data-placement="top"][data-entering] > .ws-drawer-dialog {
+  animation-name: ws-drawer-top-in;
+}
+.ws-drawer-motion[data-placement="top"][data-exiting] > .ws-drawer-dialog {
+  animation-name: ws-drawer-top-out;
+}
+.ws-drawer-motion[data-placement="bottom"][data-entering] > .ws-drawer-dialog {
+  animation-name: ws-drawer-bottom-in;
+}
+.ws-drawer-motion[data-placement="bottom"][data-exiting] > .ws-drawer-dialog {
+  animation-name: ws-drawer-bottom-out;
+}
+.ws-drawer-handle {
+  width: 36px;
+  height: 4px;
+  margin: 10px auto;
+  border-radius: 999px;
+  background: var(--line2);
+}
+.ws-floating {
+  z-index: 100001;
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  font-family: var(--font-sans);
+}
+.ws-floating:focus {
+  outline: none;
+}
+.ws-dropdown {
+  min-width: min(220px, calc(100vw - 24px));
+}
+.ws-dropdown-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ws-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--text2);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.ws-dropdown-item:is(:hover, :focus-visible) {
+  background: var(--raised);
+  color: var(--text);
+}
+.ws-dropdown-item[data-variant="danger"] {
+  color: var(--bad);
+}
+.ws-dropdown-item[data-variant="danger"]:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--bad) 10%, transparent);
+}
+.ws-dropdown-item[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.ws-floating-arrow {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line2);
+  rotate: 45deg;
+  pointer-events: none;
+}
+.ws-popover:has(.ws-floating-arrow) {
+  overflow: visible;
+}
+.ws-popover[data-placement="bottom"] .ws-floating-arrow {
+  top: -5px;
+  left: 24px;
+  border-right: 0;
+  border-bottom: 0;
+}
+.ws-popover[data-placement="top"] .ws-floating-arrow {
+  bottom: -5px;
+  left: 24px;
+  border-top: 0;
+  border-left: 0;
+}
+.ws-popover[data-placement="left"] .ws-floating-arrow {
+  right: -5px;
+  top: 20px;
+  border-left: 0;
+  border-bottom: 0;
+}
+.ws-popover[data-placement="right"] .ws-floating-arrow {
+  left: -5px;
+  top: 20px;
+  border-top: 0;
+  border-right: 0;
+}
+
+:is(.ws-overlay-backdrop, .ws-modal-motion, .ws-floating)[data-exiting],
+.ws-drawer-motion[data-exiting] > .ws-drawer-dialog {
+  animation-fill-mode: forwards;
+}
+
+@keyframes ws-drawer-left-in {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes ws-drawer-left-out {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+@keyframes ws-drawer-right-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes ws-drawer-right-out {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes ws-drawer-top-in {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes ws-drawer-top-out {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-100%);
+  }
+}
+@keyframes ws-drawer-bottom-in {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes ws-drawer-bottom-out {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+
+/* Matching scrim timing prevents the mask vanishing before the panel exits. */
+.ws-overlay-backdrop {
+  isolation: isolate;
+  background: transparent;
+}
+.ws-overlay-backdrop::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--backdrop);
+  pointer-events: none;
+}
+.ws-overlay-backdrop[data-entering]::before {
+  animation: ws-overlay-fade-in var(--ws-overlay-enter) ease-out both;
+}
+.ws-overlay-backdrop[data-exiting]::before {
+  animation: ws-overlay-fade-out var(--ws-overlay-exit) ease-in both;
+}
+
+/* Dialog presence stays mounted for both phases of the zoom. */
+.ws-modal-motion[data-entering] {
+  animation: ws-dialog-in var(--ws-overlay-enter) var(--ws-overlay-ease-in) both;
+  transform-origin: center;
+}
+.ws-modal-motion[data-exiting] {
+  animation: ws-dialog-out var(--ws-overlay-exit) var(--ws-overlay-ease-out)
+    both;
+  pointer-events: none;
+}
+.ws-dialog,
+.ws-drawer-dialog {
+  isolation: isolate;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: none;
+  outline: none;
+}
+.ws-dialog {
+  border-radius: var(--radius-lg);
+  overflow: clip;
+}
+.ws-dialog > form,
+.ws-drawer-dialog > form {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  max-height: inherit;
+}
+.ws-overlay-header {
+  flex: none;
+  gap: 10px;
+  margin: 0;
+  padding: var(--ws-overlay-padding);
+  padding-inline-end: 60px;
+  border-bottom: 1px solid var(--line);
+}
+.ws-overlay-heading {
+  margin: 0;
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.025em;
+}
+.ws-overlay-icon {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.ws-overlay-body {
+  min-height: 0;
+  margin: 0;
+  padding: var(--ws-overlay-padding);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: var(--text2);
+  font-size: 14px;
+  line-height: 1.65;
+  scrollbar-gutter: auto;
+}
+.ws-overlay-footer {
+  flex: none;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 16px var(--ws-overlay-padding);
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+}
+.ws-overlay-header + .ws-overlay-body,
+.ws-overlay-body + .ws-overlay-footer,
+.ws-overlay-header + .ws-overlay-footer {
+  margin-top: 0;
+}
+.ws-overlay-close {
+  inset-block-start: 18px;
+  inset-inline-end: 18px;
+  z-index: 1;
+  color: var(--text3);
+  border-radius: var(--radius-sm);
+}
+.ws-overlay-close:hover {
+  background: var(--raised);
+  color: var(--text);
+}
+
+/* Four native drawer placements share the same motion timings. */
+.ws-drawer-dialog {
+  overflow: hidden;
+}
+.ws-drawer-dialog[data-placement="top"] {
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+}
+.ws-drawer-dialog[data-placement="bottom"] {
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+.ws-drawer-motion[data-exiting] {
+  pointer-events: none;
+}
+.ws-drawer-backdrop {
+  transition-duration: var(--ws-drawer-enter);
+}
+.ws-drawer-backdrop[data-entering]::before {
+  animation-duration: var(--ws-drawer-enter);
+}
+.ws-drawer-backdrop[data-exiting]::before {
+  animation-duration: var(--ws-drawer-exit);
+  transition-duration: var(--ws-drawer-exit);
+}
+
+/* Anchor-relative zoom; our positioning code flips and clamps to the viewport. */
+.ws-floating {
+  max-width: calc(100vw - 24px);
+  border: 1px solid var(--line2);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: none;
+  transform-origin: var(--trigger-anchor-point, center);
+}
+.ws-floating[data-entering] {
+  animation: ws-floating-in var(--ws-floating-enter) var(--ws-overlay-ease-in);
+}
+.ws-floating[data-exiting] {
+  animation: ws-floating-out var(--ws-floating-exit) var(--ws-overlay-ease-out)
+    both;
+  pointer-events: none;
+}
+.ws-popover-dialog {
+  padding: 16px;
+}
+.ws-popover-heading {
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+}
+.ws-popover-header,
+.ws-popover-body,
+.ws-popover-footer {
+  padding: 12px 16px;
+}
+.ws-popover-header {
+  border-bottom: 1px solid var(--line);
+}
+.ws-popover-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+}
+.ws-popover-body {
+  color: var(--text2);
+  line-height: 1.6;
+}
+.ws-dropdown {
+  padding: 6px;
+}
+.ws-dropdown-item {
+  min-height: 36px;
+  border-radius: var(--radius-sm);
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+@keyframes ws-overlay-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes ws-overlay-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes ws-dialog-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.88);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+@keyframes ws-dialog-out {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.88);
+  }
+}
+@keyframes ws-floating-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes ws-floating-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --ws-overlay-padding: 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(
+    .ws-overlay-backdrop,
+    .ws-modal-motion,
+    .ws-floating,
+    .ws-drawer-motion,
+    .ws-drawer-dialog,
+    .ws-dropdown-item
+  ) {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Shared document and bounded-content rails; native scrolling remains the source of truth. */
+.ws-scroll-area {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+  min-width: 0;
+}
+.ws-scroll-viewport {
+  min-height: 0;
+  min-width: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+.ws-scroll-viewport:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+.ws-overlay-scroll-area {
+  flex: 1 1 auto;
+}
+.ws-scroll-rail {
+  position: absolute;
+  inset-block: 4px;
+  inset-inline-end: 0;
+  width: 16px;
+  z-index: 1;
+  visibility: hidden;
+  pointer-events: none;
+  cursor: default;
+}
+.ws-scroll-rail[data-page] {
+  position: fixed;
+  inset-block: 8px;
+  z-index: 40;
+}
+.ws-scroll-rail[data-visible="true"] {
+  visibility: visible;
+  pointer-events: auto;
+}
+html[data-ws-scroll-locked] .ws-scroll-rail[data-page] {
+  visibility: hidden;
+  pointer-events: none;
+}
+.ws-scroll-rail::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 5px;
+  width: 2px;
+  border-radius: 999px;
+  background: var(--soft);
+  opacity: 0;
+  transition: opacity 200ms ease;
+  pointer-events: none;
+}
+.ws-scroll-thumb {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 2px;
+  width: 8px;
+  border-radius: 999px;
+  background: var(--ink);
+  opacity: 0.55;
+  scale: 0.75 1;
+  transform-origin: center;
+  cursor: default;
+  touch-action: none;
+  user-select: none;
+  transition:
+    opacity 200ms ease,
+    scale 200ms ease;
+}
+.ws-scroll-rail:is(
+    :hover,
+    [data-active="true"],
+    [data-dragging="true"]
+  )::before,
+.ws-scroll-rail:is(:hover, [data-active="true"], [data-dragging="true"])
+  .ws-scroll-thumb {
+  opacity: 1;
+}
+.ws-scroll-rail:is(:hover, [data-dragging="true"]) .ws-scroll-thumb {
+  scale: 1;
+}
+@media (pointer: fine) and (forced-colors: none) {
+  .ws-native-scrollbar-hidden {
+    scrollbar-width: none;
+  }
+  .ws-native-scrollbar-hidden::-webkit-scrollbar {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ws-overlay-backdrop::before,
+  .ws-scroll-thumb,
+  .ws-scroll-rail::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}

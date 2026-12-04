@@ -1,15 +1,11 @@
 "use client";
 
+import { Drawer } from "worksphere-ui/drawer";
+
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
-import {
-  Breadcrumbs,
-  Button,
-  buttonVariants,
-  Drawer,
-  Spinner,
-} from "@heroui/react";
+import { Breadcrumbs, Button, buttonVariants, Spinner } from "@heroui/react";
 import {
   Layers2,
   LayoutDashboard,
@@ -219,9 +215,17 @@ export default function DashboardLayout({
       <Drawer isOpen={drawerOpen} onOpenChange={setDrawerOpen}>
         <Drawer.Backdrop>
           <Drawer.Content placement="left">
-            <Drawer.Dialog className="w-72 max-w-[85vw] p-4">
-              <Drawer.CloseTrigger />
-              <SidebarContent items={navItems} pathname={pathname} />
+            <Drawer.Dialog
+              className="w-72 max-w-[85vw]"
+              aria-label="Workspace navigation"
+            >
+              <Drawer.Header>
+                <Drawer.Heading>Navigation</Drawer.Heading>
+                <Drawer.CloseTrigger />
+              </Drawer.Header>
+              <Drawer.Body>
+                <SidebarContent items={navItems} pathname={pathname} />
+              </Drawer.Body>
             </Drawer.Dialog>
           </Drawer.Content>
         </Drawer.Backdrop>

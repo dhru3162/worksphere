@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "@heroui/styles";
+@import "worksphere-ui/overlay-styles.css";
 @source "../../../packages/ui/src";
 
 @custom-variant dark (&:where(.dark, .dark *));
@@ -353,77 +354,6 @@
     border-radius: 999px;
     background: var(--ink);
   }
-}
-
-/* The page rail enhances native scrolling only after the client mounts. */
-@media (pointer: fine) and (forced-colors: none) {
-  html.has-page-scrollbar {
-    scrollbar-width: none;
-  }
-
-  html.has-page-scrollbar::-webkit-scrollbar {
-    display: none;
-  }
-
-  .page-scrollbar:not([hidden]) {
-    display: block;
-  }
-}
-
-.page-scrollbar {
-  display: none;
-  position: fixed;
-  inset: 0 0 0 auto;
-  z-index: 40;
-  width: 16px;
-}
-
-.page-scrollbar::before {
-  content: "";
-  position: absolute;
-  inset: 8px 5px 8px auto;
-  width: 2px;
-  border-radius: 999px;
-  background: var(--accent-soft);
-  opacity: 0;
-  transition: opacity 200ms ease;
-  pointer-events: none;
-}
-
-.page-scrollbar-thumb {
-  position: absolute;
-  top: 0;
-  right: 2px;
-  width: 8px;
-  border-radius: 999px;
-  background: var(--ink);
-  opacity: 0.55;
-  scale: 0.75 1;
-  transform-origin: right center;
-  cursor: default;
-  touch-action: none;
-  user-select: none;
-  transition:
-    opacity 200ms ease,
-    scale 200ms ease;
-}
-
-.page-scrollbar:is(
-    :hover,
-    [data-active="true"],
-    [data-dragging="true"]
-  )::before,
-.page-scrollbar:is(:hover, [data-active="true"], [data-dragging="true"])
-  .page-scrollbar-thumb {
-  opacity: 1;
-}
-
-.page-scrollbar:is(:hover, [data-dragging="true"]) .page-scrollbar-thumb {
-  scale: 1;
-}
-
-.page-scrollbar[data-dragging="true"] .page-scrollbar-thumb {
-  cursor: default;
 }
 
 @media (forced-colors: active) {

@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useEffect, useState, useRef } from "react";
+import { AlertDialog } from "worksphere-ui/alert-dialog";
+
+import React, { useEffect, useLayoutEffect, useState, useRef } from "react";
 import Link from "next/link";
 import {
   Alert,
-  AlertDialog,
   Button,
   Card,
   Description,
@@ -56,6 +57,34 @@ export default function ProfileSettingsPage() {
   );
   const [isLoading, setIsLoading] = useState(!user);
   const [isSaving, setIsSaving] = useState(false);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const [saveBarBounds, setSaveBarBounds] = useState<{
+    left: number;
+    width: number;
+  } | null>(null);
+  useLayoutEffect(() => {
+    const content = contentRef.current;
+    if (!content) return;
+    const align = () => {
+      const { left, width } = content.getBoundingClientRect();
+      setSaveBarBounds((previous) =>
+        previous?.left === left && previous.width === width
+          ? previous
+          : { left, width },
+      );
+    };
+    const observer = new ResizeObserver(align);
+    observer.observe(content);
+    window.addEventListener("resize", align);
+    window.addEventListener("scroll", align, true);
+    align();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", align);
+      window.removeEventListener("scroll", align, true);
+    };
+  }, [isLoading]);
+
   const [errorMessage, setErrorMessage] = useState("");
 
   // Form state
@@ -373,7 +402,7 @@ export default function ProfileSettingsPage() {
     : "Unavailable";
 
   return (
-    <div className="space-y-5">
+    <div ref={contentRef} className="space-y-5">
       {heading}
       <input
         ref={fileInputRef}
@@ -520,7 +549,10 @@ export default function ProfileSettingsPage() {
         </div>
       </Card>
 
-      <form onSubmit={handleSave} className="space-y-5">
+      <form
+        onSubmit={handleSave}
+        className={`space-y-5 ${dirty ? "pb-24" : ""}`}
+      >
         <Card className="gap-5 p-5 sm:p-7">
           <div>
             <h3 className="text-[15px] font-semibold">Personal details</h3>
@@ -603,31 +635,34 @@ export default function ProfileSettingsPage() {
           ))}
         </div>
         <div
-          className={`flex flex-wrap items-center gap-3 rounded-tile border bg-surface p-3 sm:pl-4 ${dirty ? "border-focus" : "border-border"}`}
+          className={`pointer-events-none fixed bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 flex justify-center transition-[transform,opacity,visibility] duration-300 ease-[var(--ease)] motion-reduce:transition-none ${dirty && saveBarBounds ? "visible translate-y-0 opacity-100" : "invisible translate-y-[calc(100%+2rem)] opacity-0"}`}
+          aria-hidden={!dirty}
+          inert={!dirty}
+          style={{ left: saveBarBounds?.left, width: saveBarBounds?.width }}
         >
-          <span
-            className={`size-1.5 shrink-0 rounded-full ${dirty ? "bg-ink" : "bg-success"}`}
-          />
-          <p className="min-w-40 flex-1 text-sm text-muted" role="status">
-            {dirty ? "You have unsaved changes" : "All changes saved"}
-          </p>
-          <Button
-            type="button"
-            size="sm"
-            variant="secondary"
-            onPress={handleCancelEdit}
-            isDisabled={!dirty || isSaving}
-          >
-            Discard
-          </Button>
-          <Button
-            type="submit"
-            size="sm"
-            isPending={isSaving}
-            isDisabled={!dirty}
-          >
-            Save changes
-          </Button>
+          <div className="pointer-events-auto flex w-full flex-wrap items-center gap-3 rounded-tile border border-border-strong bg-surface p-3 sm:pl-4">
+            <span className="size-1.5 shrink-0 rounded-full bg-ink" />
+            <p className="min-w-40 flex-1 text-sm text-muted" role="status">
+              You have unsaved changes
+            </p>
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              onPress={handleCancelEdit}
+              isDisabled={!dirty || isSaving}
+            >
+              Discard
+            </Button>
+            <Button
+              type="submit"
+              size="sm"
+              isPending={isSaving}
+              isDisabled={!dirty || isSaving}
+            >
+              Save changes
+            </Button>
+          </div>
         </div>
       </form>
       <AlertDialog>
@@ -650,7 +685,7 @@ export default function ProfileSettingsPage() {
                 </p>
               </AlertDialog.Body>
               <AlertDialog.Footer>
-                <Button slot="close" variant="tertiary">
+                <Button data-ws-close variant="tertiary">
                   Cancel
                 </Button>
                 <Button

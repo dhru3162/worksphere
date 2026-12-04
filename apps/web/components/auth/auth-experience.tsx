@@ -2,7 +2,7 @@
 
 import React, { createContext, useCallback, useContext, useRef } from "react";
 import { usePathname } from "next/navigation";
-import { Button } from "@repo/ui/button";
+import { Button } from "worksphere-ui/button";
 import { useTheme } from "../theme/theme-provider";
 import { AuthBackground, type AuthSyncWave } from "./auth-background";
 import { AuthNavigationProvider } from "./auth-navigation";

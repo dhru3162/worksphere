@@ -151,7 +151,7 @@ export default function DashboardPage() {
             <div className="flex items-start gap-4">
               <WorkspaceMark name={currentWorkspace.name} size="lg" />
               <div className="min-w-0">
-                <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-subtle">
+                <p className="font-mono text-[11px] uppercase tracking-widest text-subtle">
                   {today}
                 </p>
                 <h1 className="font-(family-name:--font-display) text-[42px] font-normal leading-none sm:text-[52px] mt-1 tracking-tight">

@@ -13,6 +13,6 @@ Read [the exact approved colors](references/tokens.md) before changing web UI co
 - Success uses `--ok`, danger uses `--bad`. Information/warnings reuse ink/neutral colors with clear labels/icons; do not introduce blue or amber.
 - Map HeroUI and retained legacy tokens to these variables. Keep light/dark automatic; no per-component raw color fixes or circular variable aliases.
 - Use the supplied font, radius and easing variables from the token reference. Keep the root `.dark` class and `data-theme` attribute synchronized. Theme metadata belongs here; HTML page designs do not.
-- Preserve existing component APIs, live data, permissions, validation, accessibility, and user-requested page layouts. Use HeroUI v3 primitives and lucide-react icons already installed in the app.
+- Preserve existing component APIs, live data, permissions, validation, accessibility, and user-requested page layouts. Use the custom `worksphere-ui` package for modals, confirmation dialogs, drawers, dropdowns and popovers. This shared package depends only on React/React DOM. Other existing app primitives may use HeroUI; app icons remain lucide-react. Shared overlays consume these same palette variables.
 - Store no HTML mockups, exported designs, demo data, or alternate accent options in this skill. It defines palette usage only.
 - Respect the user's verification preference. Do not run tests or browser checks when the user has prohibited them.

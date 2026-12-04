@@ -8,7 +8,7 @@ const AUTH_ROUTES = new Set([
   '/reset-password',
 ]);
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl;
 
   if (!AUTH_ROUTES.has(pathname)) {

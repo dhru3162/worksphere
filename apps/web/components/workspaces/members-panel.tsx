@@ -1,15 +1,16 @@
 "use client";
 
+import { AlertDialog } from "worksphere-ui/alert-dialog";
+import { Dropdown } from "worksphere-ui/dropdown";
+import { Modal } from "worksphere-ui/modal";
+
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  AlertDialog,
   Button,
   Chip,
-  Dropdown,
   Input,
   Label,
-  Modal,
   SearchField,
   Skeleton,
   Spinner,
@@ -435,14 +436,12 @@ export function MembersPanel({
                         <div className="flex justify-end">
                           {manageable && (
                             <Dropdown>
-                              <Button
-                                isIconOnly
-                                variant="ghost"
-                                size="sm"
+                              <Dropdown.Trigger
+                                className="ws-trigger ws-trigger--icon"
                                 aria-label={`Actions for ${m.user.name}`}
                               >
                                 <MoreHorizontal className="size-4" />
-                              </Button>
+                              </Dropdown.Trigger>
                               <Dropdown.Popover placement="bottom end">
                                 <Dropdown.Menu
                                   onAction={(key) => {
@@ -544,19 +543,23 @@ export function MembersPanel({
       {/* Invite modal */}
       <Modal>
         <Modal.Backdrop isOpen={inviteOpen} onOpenChange={setInviteOpen}>
-          <Modal.Container scroll="outside">
+          <Modal.Container scroll="inside">
             <Modal.Dialog className="sm:max-w-2xl">
               <Modal.CloseTrigger />
               <form onSubmit={sendInvite}>
-                <Modal.Header>
-                  <Modal.Icon className="bg-soft text-ink">
-                    <UserPlus className="size-5" />
+                <Modal.Header className="flex-row! items-start! gap-3! py-4!">
+                  <Modal.Icon className="size-8! shrink-0 bg-soft text-ink">
+                    <UserPlus className="size-4" />
                   </Modal.Icon>
-                  <Modal.Heading>Invite people</Modal.Heading>
-                  <p className="text-sm text-muted">
-                    They get a link to join. No workspace of their own is
-                    needed.
-                  </p>
+                  <div className="min-w-0 space-y-1">
+                    <Modal.Heading className="text-base!">
+                      Invite people
+                    </Modal.Heading>
+                    <p className="text-xs leading-5 text-muted">
+                      They get a link to join. No workspace of their own is
+                      needed.
+                    </p>
+                  </div>
                 </Modal.Header>
                 <Modal.Body className="space-y-4">
                   <TextField
@@ -600,7 +603,7 @@ export function MembersPanel({
                   )}
                 </Modal.Body>
                 <Modal.Footer>
-                  <Button slot="close" variant="tertiary">
+                  <Button data-ws-close variant="tertiary">
                     {fresh ? "Done" : "Cancel"}
                   </Button>
                   <Button
@@ -637,7 +640,7 @@ export function MembersPanel({
             }
           }}
         >
-          <Modal.Container scroll="outside">
+          <Modal.Container scroll="inside">
             <Modal.Dialog className="sm:max-w-2xl">
               <Modal.CloseTrigger />
               <Modal.Header>
@@ -663,7 +666,7 @@ export function MembersPanel({
                 )}
               </Modal.Body>
               <Modal.Footer>
-                <Button slot="close" variant="tertiary">
+                <Button data-ws-close variant="tertiary">
                   Cancel
                 </Button>
                 <Button
@@ -702,7 +705,7 @@ export function MembersPanel({
                 </p>
               </AlertDialog.Body>
               <AlertDialog.Footer>
-                <Button slot="close" variant="tertiary">
+                <Button data-ws-close variant="tertiary">
                   Cancel
                 </Button>
                 <Button

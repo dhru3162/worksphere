@@ -1,10 +1,11 @@
 "use client";
 
+import { AlertDialog } from "worksphere-ui/alert-dialog";
+
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Alert,
-  AlertDialog,
   Button,
   Card,
   Chip,
@@ -205,7 +206,7 @@ export default function AccountSettingsPage() {
                 </AlertDialog.Body>
                 <AlertDialog.Footer>
                   <Button
-                    slot="close"
+                    data-ws-close
                     variant="tertiary"
                     isDisabled={isDeactivating}
                   >

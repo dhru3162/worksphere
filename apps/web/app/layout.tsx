@@ -7,7 +7,7 @@ import { ServerOfflineModal } from "../components/ui/server-offline-modal";
 import { AuthProvider } from "../providers/auth-provider";
 import { WorkspaceProvider } from "../providers/workspace-provider";
 import { StoreProvider } from "../store/provider";
-import { PageScrollbar } from "../components/ui/page-scrollbar";
+import { PageScrollbar } from "worksphere-ui/scroll-area";
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",

@@ -1,8 +1,10 @@
 "use client";
 
+import { Dropdown } from "worksphere-ui/dropdown";
+
 import React from "react";
 import { useRouter } from "next/navigation";
-import { Dropdown, Label, Separator } from "@heroui/react";
+import { Label, Separator } from "@heroui/react";
 import { LogOut, Settings } from "lucide-react";
 import { useAuth } from "../../hooks/use-auth";
 import { UserAvatar } from "../ui/user-avatar";
@@ -18,12 +20,22 @@ export function ProfileMenu() {
         aria-label="Account menu"
         className="cursor-pointer rounded-full outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-focus data-[hovered=true]:ring-2 data-[hovered=true]:ring-border"
       >
-        <UserAvatar src={user?.avatarUrl} name={user?.name} email={user?.email} size="sm" />
+        <UserAvatar
+          src={user?.avatarUrl}
+          name={user?.name}
+          email={user?.email}
+          size="sm"
+        />
       </Dropdown.Trigger>
 
       <Dropdown.Popover placement="bottom end" className="min-w-64">
         <div className="flex items-center gap-3 px-3 py-3">
-          <UserAvatar src={user?.avatarUrl} name={user?.name} email={user?.email} size="md" />
+          <UserAvatar
+            src={user?.avatarUrl}
+            name={user?.name}
+            email={user?.email}
+            size="md"
+          />
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold text-foreground">
               {user?.name || "User"}

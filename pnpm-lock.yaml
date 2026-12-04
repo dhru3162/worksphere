@@ -174,9 +174,6 @@ importers:
 
   apps/docs:
     dependencies:
-      '@repo/ui':
-        specifier: workspace:*
-        version: link:../../packages/ui
       next:
         specifier: 16.4.6
         version: 16.4.6(@babel/core@8.0.1)(@types/node@26.4.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -186,6 +183,9 @@ importers:
       react-dom:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
+      worksphere-ui:
+        specifier: workspace:*
+        version: link:../../packages/ui
     devDependencies:
       '@repo/eslint-config':
         specifier: workspace:*
@@ -220,9 +220,6 @@ importers:
       '@reduxjs/toolkit':
         specifier: ^2.16.0
         version: 2.16.0(@types/react@19.3.0)(react-redux@9.3.1(@types/react@19.3.0)(react@19.3.1)(redux@5.0.1))(react@19.3.1)
-      '@repo/ui':
-        specifier: workspace:*
-        version: link:../../packages/ui
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
@@ -244,6 +241,9 @@ importers:
       tailwind-merge:
         specifier: ^3.7.1
         version: 3.7.1
+      worksphere-ui:
+        specifier: workspace:*
+        version: link:../../packages/ui
     devDependencies:
       '@repo/eslint-config':
         specifier: workspace:*

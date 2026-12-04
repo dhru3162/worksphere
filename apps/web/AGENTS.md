@@ -123,3 +123,8 @@ The UI standard is **HeroUI v3 + Tailwind v4**, themed with WorkSphere brand tok
 ## Supplied website design system
 
 All `apps/web` pages follow **Forest on Obsidian / Linen**, using only the supplied palette variables in `app/globals.css`. Read the maintained `worksphere-ui-design` skill and its palette table before UI work. This replaces the prior Ember palette, typography and radius guidance. No new color hues or per-page hardcoded colors.
+
+
+## Shared overlay components
+
+Modal, AlertDialog, Drawer, Dropdown and Popover come from the local **`worksphere-ui`** package in `packages/ui`. These are custom native React components, with no UI-library dependency in that package. Use their explicit Trigger and heading/body/footer parts, and retain roots while toggling `isOpen` so exits animate. Other existing app primitives may continue using HeroUI. The palette remains defined in `apps/web/app/globals.css`.

@@ -1,22 +1,25 @@
-# @repo/ui: Shared Component Library Guidelines
+# worksphere-ui: Shared Component Library Guidelines
 
-`packages/ui` (`@repo/ui`) is the shared, design-system-aligned component package for WorkSphere.
+`packages/ui` (`worksphere-ui`) is the shared, design-system-aligned component package for WorkSphere.
 
 ---
 
 ## 1. Scope & Purpose
 
 - **Pure Presentation & Primitives**: Provides reusable, accessible, unopinionated UI primitives (e.g., buttons, cards, dialogs, dropdowns, inputs, avatars).
-- **Zero Business Logic**: Components in `@repo/ui` must **never** execute API requests, access databases, or depend on backend domain models.
+- **Zero Business Logic**: Components in `worksphere-ui` must **never** execute API requests, access databases, or depend on backend domain models.
 - **Shared Across Apps**: Designed to be imported by `apps/web` and any future web client applications.
 
 ---
 
 ## 2. Component Design & Architecture
 
-1. **shadcn/ui & Radix UI Alignment**:
-   - Built on top of accessible, unstyled primitives (such as Radix UI primitives).
-   - Styled using Tailwind CSS utility classes and design tokens.
+1. **Native React components**:
+   - Runtime dependencies are React and React DOM only. Do not add a UI, positioning, icon, or animation library to this package.
+   - Own the native DOM primitives, keyboard handling, focus behavior, positioning and open/close presence in this package.
+   - Tailwind utilities are allowed; the consuming app scans this package via its Tailwind source configuration. No separate runtime library is needed.
+   - Consume the app-provided theme tokens; never define palette colors here.
+   - Shared overlays are Modal, AlertDialog, Drawer, Dropdown and Popover. See README.md for their composition and CSS import.
 2. **Component Composition**:
    - Prefer composition (e.g., `<Card><CardHeader /><CardContent /></Card>`) over complex monolithic prop configurations.
    - Accept standard HTML attributes via prop forwarding (e.g., `React.ButtonHTMLAttributes<HTMLButtonElement>`) and forward `ref`s where appropriate.
@@ -29,6 +32,7 @@
 ## 3. Package Exports & Usage
 
 Components are organized in `src/` and mapped through `package.json` exports:
+
 ```json
 "exports": {
   "./*": "./src/*.tsx"
@@ -36,10 +40,11 @@ Components are organized in `src/` and mapped through `package.json` exports:
 ```
 
 ### Consumption Pattern:
+
 ```typescript
 // In apps/web
-import { Button } from "@repo/ui/button";
-import { Card } from "@repo/ui/card";
+import { Button } from "worksphere-ui/button";
+import { Card } from "worksphere-ui/card";
 ```
 
 ---

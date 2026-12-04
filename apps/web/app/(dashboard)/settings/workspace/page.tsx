@@ -1,9 +1,10 @@
 "use client";
 
+import { AlertDialog } from "worksphere-ui/alert-dialog";
+
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  AlertDialog,
   Button,
   Card,
   Description,
@@ -236,7 +237,7 @@ export default function WorkspaceGeneralPage() {
                 </p>
               </AlertDialog.Body>
               <AlertDialog.Footer>
-                <Button slot="close" variant="tertiary">
+                <Button data-ws-close variant="tertiary">
                   Cancel
                 </Button>
                 <Button

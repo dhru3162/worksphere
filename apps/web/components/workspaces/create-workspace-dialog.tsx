@@ -1,5 +1,7 @@
 "use client";
 
+import { Modal } from "worksphere-ui/modal";
+
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -8,7 +10,6 @@ import {
   FieldError,
   Input,
   Label,
-  Modal,
   TextArea,
   TextField,
 } from "@heroui/react";
@@ -133,7 +134,7 @@ export function CreateWorkspaceDialog({
               </Modal.Body>
 
               <Modal.Footer>
-                <Button slot="close" variant="tertiary">
+                <Button data-ws-close variant="tertiary">
                   Cancel
                 </Button>
                 <Button type="submit" isPending={submitting}>
