@@ -1,0 +1,41 @@
+apps/web/app/(dashboard)/settings/layout.tsx
+  h_5bef78a22fa1fe 50
+packages/ui/src/floating-core.tsx
+  s_735ed28488de7c::t_605a8024288716 133-139,227-228,235-236
+apps/web/components/workspaces/members-panel.tsx
+  s_735ed28488de7c::t_62f6891a06d48e 646-648,650-659
+apps/web/app/(dashboard)/error-illustration.module.scss
+  s_735ed28488de7c::t_2c250368306911 1-106
+apps/web/app/(dashboard)/layout.tsx
+  s_735ed28488de7c::t_f84dbd8ee1cde2 4,209,211,236-237,275-282
+apps/web/app/(dashboard)/error.tsx
+  s_735ed28488de7c::t_6b48d36ee76d61 29,31,34-35
+  s_735ed28488de7c::t_909d6efcc3e2ad 4-5,16,18-28
+  s_735ed28488de7c::t_1c8ab9e5534b3f 15,17
+  s_735ed28488de7c::t_bea1d0a9276932 1-3,6-14,30,32-33,36-57
+apps/web/package.json
+  s_735ed28488de7c::t_e04c06c60cd087 36
+pnpm-lock.yaml
+  s_735ed28488de7c::t_bd3ee33ee84f91 170,173,179,231,275-277,1530-1611,3503-3505,4047-4049,4468-4472,6213-6269,7114,7125,7131,8157-8158,8565,8584,8591-8593,9048-9055,9494,9505,9508,9511,9528
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6cb7fc5702838ebf39ae89c1e5ff2851b8629f77",
+  "prompts": {},
+  "humans": {
+    "h_5bef78a22fa1fe": {
+      "author": "Dhru Viramgama <dhru@linearloop.io>"
+    }
+  },
+  "sessions": {
+    "s_735ed28488de7c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24fdd-8ac8-7af3-a6b9-0d02b8bdd601",
+        "model": "gpt-6-luna"
+      },
+      "human_author": "Dhru Viramgama <dhru@linearloop.io>"
+    }
+  }
+}
