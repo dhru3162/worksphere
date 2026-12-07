@@ -47,7 +47,7 @@ function NavGroup({
       <p className="px-3 pb-2 font-mono text-[10.5px] font-medium uppercase tracking-[0.12em] text-subtle">
         {title}
       </p>
-      {links.map((link) => {
+      {links?.map((link) => {
         const Icon = link.icon;
         const active = pathname === link.href;
         return (

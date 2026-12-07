@@ -643,16 +643,20 @@ export function MembersPanel({
           <Modal.Container scroll="inside">
             <Modal.Dialog className="sm:max-w-2xl">
               <Modal.CloseTrigger />
-              <Modal.Header>
-                <Modal.Icon className="bg-soft text-ink">
-                  <SlidersHorizontal className="size-5" />
+              <Modal.Header className="flex-row! items-start! gap-3! py-4!">
+                <Modal.Icon className="size-8! shrink-0 bg-soft text-ink">
+                  <SlidersHorizontal className="size-4" />
                 </Modal.Icon>
-                <Modal.Heading>Edit access</Modal.Heading>
-                {editing && (
-                  <p className="text-sm text-muted">
-                    {editing.user.name} · {editing.user.email}
-                  </p>
-                )}
+                <div className="min-w-0 space-y-1">
+                  <Modal.Heading className="text-base!">
+                    Edit access
+                  </Modal.Heading>
+                  {editing && (
+                    <p className="text-xs leading-5 text-muted">
+                      {editing.user.name} · {editing.user.email}
+                    </p>
+                  )}
+                </div>
               </Modal.Header>
               <Modal.Body>
                 {draft && (

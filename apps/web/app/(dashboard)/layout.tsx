@@ -1,6 +1,7 @@
 "use client";
 
 import { Drawer } from "worksphere-ui/drawer";
+import { ScrollArea } from "worksphere-ui/scroll-area";
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
@@ -205,9 +206,9 @@ export default function DashboardLayout({
     currentWorkspace?.userRole === "ADMIN";
 
   return (
-    <div className="flex min-h-screen bg-background text-foreground">
+    <div className="flex h-dvh overflow-hidden bg-background text-foreground">
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 z-30 hidden h-screen w-60 shrink-0 border-r border-separator bg-surface px-4 py-6 md:block">
+      <aside className="sticky top-0 z-30 hidden h-dvh w-60 shrink-0 border-r border-separator bg-surface px-4 py-6 md:block">
         <SidebarContent items={navItems} pathname={pathname} />
       </aside>
 
@@ -232,8 +233,8 @@ export default function DashboardLayout({
       </Drawer>
 
       {/* Main column */}
-      <div className="flex min-h-screen min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-separator bg-background px-4 sm:px-6 lg:px-8">
+      <div className="flex h-dvh min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+        <header className="relative z-20 flex h-14 shrink-0 items-center justify-between border-b border-separator bg-background px-4 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <Button
               isIconOnly
@@ -271,9 +272,14 @@ export default function DashboardLayout({
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[1160px] flex-1 px-4 pb-16 pt-8 sm:px-8 sm:pt-11">
-          {children}
-        </main>
+        <ScrollArea
+          className="min-h-0 min-w-0 flex-1"
+          viewportClassName="h-full"
+        >
+          <main className="mx-auto min-h-full w-full max-w-[1160px] px-4 pb-16 pt-8 sm:px-8 sm:pt-11">
+            {children}
+          </main>
+        </ScrollArea>
       </div>
     </div>
   );

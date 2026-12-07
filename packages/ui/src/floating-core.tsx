@@ -130,6 +130,13 @@ export function FloatingContent({
     const element = panel.current;
     if (!trigger || !element) return;
     let frame = 0;
+    const viewport = window.visualViewport;
+    const viewportEvents =
+      viewport &&
+      typeof viewport.addEventListener === "function" &&
+      typeof viewport.removeEventListener === "function"
+        ? viewport
+        : null;
     const update = () => {
       if (!trigger.isConnected) {
         setOpen(false);
@@ -217,16 +224,16 @@ export function FloatingContent({
     observer.observe(element);
     window.addEventListener("resize", schedule);
     document.addEventListener("scroll", schedule, true);
-    viewport?.addEventListener("resize", schedule);
-    viewport?.addEventListener("scroll", schedule);
+    viewportEvents?.addEventListener("resize", schedule);
+    viewportEvents?.addEventListener("scroll", schedule);
     update();
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
       window.removeEventListener("resize", schedule);
       document.removeEventListener("scroll", schedule, true);
-      viewport?.removeEventListener("resize", schedule);
-      viewport?.removeEventListener("scroll", schedule);
+      viewportEvents?.removeEventListener("resize", schedule);
+      viewportEvents?.removeEventListener("scroll", schedule);
     };
   }, [present, mounted, placement, offset, parent.trigger, setOpen]);
   useEffect(() => {
