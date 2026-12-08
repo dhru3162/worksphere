@@ -10,6 +10,7 @@ import {
   FloatingRoot,
   FloatingTrigger,
   FloatingContent,
+  MENU_ITEM_SELECTOR,
 } from "./floating-core";
 import { useOverlay, type OverlayProps } from "./overlay-core";
 export type { OverlayProps as DropdownProps } from "./overlay-core";
@@ -42,7 +43,7 @@ function Menu({
           if (event.defaultPrevented) return;
           const items = Array.from(
             event.currentTarget.querySelectorAll<HTMLElement>(
-              '[role="menuitem"]:not([aria-disabled="true"])',
+              MENU_ITEM_SELECTOR,
             ),
           );
           const current = items.indexOf(document.activeElement as HTMLElement);
@@ -83,9 +84,10 @@ function Menu({
             }
             return;
           }
-          if (next >= 0 && items[next]) {
+          const nextItem = items[next];
+          if (nextItem) {
             event.preventDefault();
-            items[next].focus();
+            nextItem.focus();
           }
         }}
       >

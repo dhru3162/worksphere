@@ -21,6 +21,8 @@ import {
 } from "./overlay-core";
 
 const KindContext = createContext<"menu" | "dialog">("dialog");
+export const MENU_ITEM_SELECTOR =
+  ':is([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"]):not([aria-disabled="true"])';
 export function FloatingRoot({
   kind = "dialog",
   ...props
@@ -88,6 +90,7 @@ export interface FloatingContentProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode;
   placement?: string;
   offset?: number;
+  matchTriggerWidth?: boolean;
   isOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
 }
@@ -95,6 +98,7 @@ export function FloatingContent({
   children,
   placement = "bottom start",
   offset = 8,
+  matchTriggerWidth = false,
   isOpen,
   onOpenChange,
   className = "",
@@ -119,6 +123,7 @@ export function FloatingContent({
     left: 0,
     side: "bottom",
     origin: "top left",
+    width: undefined as number | undefined,
   });
   const [ready, setReady] = useState(false);
   useLayoutEffect(() => {
@@ -143,9 +148,13 @@ export function FloatingContent({
         return;
       }
       const anchor = trigger.getBoundingClientRect();
-      const bounds = element.getBoundingClientRect();
       const viewport = window.visualViewport;
       const width = viewport?.width ?? window.innerWidth;
+      const menuWidth = matchTriggerWidth
+        ? Math.min(anchor.width, Math.max(0, width - 24))
+        : undefined;
+      const bounds = element.getBoundingClientRect();
+      const panelWidth = menuWidth ?? bounds.width;
       const height = viewport?.height ?? window.innerHeight;
       const ox = viewport?.offsetLeft ?? 0;
       const oy = viewport?.offsetTop ?? 0;
@@ -165,12 +174,12 @@ export function FloatingContent({
         side = "bottom";
       else if (
         side === "right" &&
-        anchor.right + offset + bounds.width > ox + width - margin
+        anchor.right + offset + panelWidth > ox + width - margin
       )
         side = "left";
       else if (
         side === "left" &&
-        anchor.left - offset - bounds.width < ox + margin
+        anchor.left - offset - panelWidth < ox + margin
       )
         side = "right";
       const vertical = side === "top" || side === "bottom";
@@ -192,23 +201,24 @@ export function FloatingContent({
           (align === "start"
             ? 0
             : align === "end"
-              ? anchor.width - bounds.width
-              : (anchor.width - bounds.width) / 2)
+              ? anchor.width - panelWidth
+              : (anchor.width - panelWidth) / 2)
         : side === "right"
           ? anchor.right + offset
-          : anchor.left - bounds.width - offset;
+          : anchor.left - panelWidth - offset;
       top = Math.max(
         oy + margin,
         Math.min(top, oy + height - bounds.height - margin),
       );
       left = Math.max(
         ox + margin,
-        Math.min(left, ox + width - bounds.width - margin),
+        Math.min(left, ox + width - panelWidth - margin),
       );
       setPosition({
         top,
         left,
         side,
+        width: menuWidth,
         origin: vertical
           ? `${align === "start" ? "left" : align === "end" ? "right" : "center"} ${side === "bottom" ? "top" : "bottom"}`
           : `${side === "right" ? "left" : "right"} center`,
@@ -235,7 +245,15 @@ export function FloatingContent({
       viewportEvents?.removeEventListener("resize", schedule);
       viewportEvents?.removeEventListener("scroll", schedule);
     };
-  }, [present, mounted, placement, offset, parent.trigger, setOpen]);
+  }, [
+    present,
+    mounted,
+    placement,
+    offset,
+    matchTriggerWidth,
+    parent.trigger,
+    setOpen,
+  ]);
   useEffect(() => {
     if (!open || !ready) return;
     const element = panel.current;
@@ -244,11 +262,20 @@ export function FloatingContent({
       if (element.contains(document.activeElement)) return;
       const selector =
         kind === "menu"
-          ? '[role="menuitem"]:not([aria-disabled="true"])'
+          ? MENU_ITEM_SELECTOR
           : '[autofocus],input,button,[href],[tabindex="0"]';
       const choices = element.querySelectorAll<HTMLElement>(selector);
-      const last = parent.trigger.current?.dataset.wsInitialFocus === "last";
-      (choices[last ? choices.length - 1 : 0] ?? element).focus({
+      const initialFocus = parent.trigger.current?.dataset.wsInitialFocus;
+      const selected = [...choices].find(
+        (item) => item.getAttribute("aria-checked") === "true",
+      );
+      const target =
+        initialFocus === "last"
+          ? choices[choices.length - 1]
+          : !initialFocus && selected
+            ? selected
+            : choices[0];
+      (target ?? element).focus({
         preventScroll: true,
       });
       if (parent.trigger.current)
@@ -306,6 +333,7 @@ export function FloatingContent({
             position: "fixed",
             top: position.top,
             left: position.left,
+            ...(matchTriggerWidth && { minWidth: 0, width: position.width }),
             visibility: ready ? "visible" : "hidden",
             transformOrigin: position.origin,
           }}

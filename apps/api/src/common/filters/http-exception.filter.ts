@@ -60,9 +60,11 @@ export class HttpExceptionFilter implements ExceptionFilter {
     }
 
     const requestId = this.requestContext.getRequestId();
+    // Query strings may contain short-lived media grants.
+    const path = /\/media\/?$/.test(request.path) ? request.path : request.url;
 
     const logMessage =
-      `${request.method} ${request.url} - ${statusCode} - ` +
+      `${request.method} ${path} - ${statusCode} - ` +
       `${Array.isArray(message) ? message.join(', ') : message}`;
 
     if (statusCode >= 500) {
@@ -79,7 +81,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
       message,
       error,
       timestamp: new Date().toISOString(),
-      path: request.url,
+      path,
       requestId,
     });
   }

@@ -14,14 +14,18 @@
     "@heroui/react": "^3.2.8",
     "@heroui/styles": "^3.2.8",
     "@reduxjs/toolkit": "^2.16.0",
-    "worksphere-ui": "workspace:*",
+    "@repo/emoji-flags": "workspace:*",
+    "@repo/types": "workspace:*",
     "clsx": "^2.1.1",
+    "emojibase-data": "^18.0.0",
     "lucide-react": "^1.77.0",
     "next": "16.4.6",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-redux": "^9.3.1",
-    "tailwind-merge": "^3.7.1"
+    "socket.io-client": "^4.8.4",
+    "tailwind-merge": "^3.7.1",
+    "worksphere-ui": "workspace:*"
   },
   "devDependencies": {
     "@repo/eslint-config": "workspace:*",

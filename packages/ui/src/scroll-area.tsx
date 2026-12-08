@@ -12,12 +12,19 @@ export interface ScrollRailProps {
   /** Omit for the document rail; otherwise scroll this element. */
   target?: RefObject<HTMLElement | null>;
   className?: string;
+  /** Refresh for value-only changes, such as a controlled textarea at its height cap. */
+  contentVersion?: string | number;
 }
 
 /** The same vertical rail supports the document and any bounded scroll viewport. */
-export function ScrollRail({ target, className = "" }: ScrollRailProps) {
+export function ScrollRail({
+  target,
+  className = "",
+  contentVersion,
+}: ScrollRailProps) {
   const railRef = useRef<HTMLDivElement>(null);
   const thumbRef = useRef<HTMLDivElement>(null);
+  const refreshRef = useRef<(() => void) | null>(null);
   const page = !target;
   useEffect(() => {
     const rail = railRef.current;
@@ -74,6 +81,7 @@ export function ScrollRail({ target, className = "" }: ScrollRailProps) {
     const schedule = () => {
       if (!frame) frame = window.requestAnimationFrame(update);
     };
+    refreshRef.current = schedule;
     const onScroll = () => {
       schedule();
       activate();
@@ -167,6 +175,7 @@ export function ScrollRail({ target, className = "" }: ScrollRailProps) {
     observe();
     update();
     return () => {
+      refreshRef.current = null;
       window.cancelAnimationFrame(frame);
       window.clearTimeout(idle);
       resize.disconnect();
@@ -186,6 +195,9 @@ export function ScrollRail({ target, className = "" }: ScrollRailProps) {
       rail.removeEventListener("wheel", onWheel);
     };
   }, [page, target]);
+  useEffect(() => {
+    refreshRef.current?.();
+  }, [contentVersion]);
   return (
     <div
       ref={railRef}

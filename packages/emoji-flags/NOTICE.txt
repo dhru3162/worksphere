@@ -1,0 +1,11 @@
+Flag graphics: Twemoji 17.0.3
+Copyright Twitter, Inc. and other contributors.
+Source: https://github.com/jdecked/twemoji/tree/v17.0.3
+Graphics licensed under Creative Commons Attribution 4.0 International.
+https://creativecommons.org/licenses/by/4.0/
+See LICENSE-GRAPHICS.txt for the complete license.
+SVG graphics are distributed without modification.
+
+Unicode flag metadata: emojibase-data 18.0.0 by Miles Johnson.
+Source: https://github.com/milesj/emojibase
+Metadata licensed under MIT; see LICENSE-DATA.txt.

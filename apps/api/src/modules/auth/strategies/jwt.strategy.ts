@@ -7,6 +7,7 @@ import { AuthenticatedUser } from '../../../common/interfaces/authenticated-user
 
 interface JwtPayload {
   sub: string;
+  sid?: string;
   type?: string;
   tokenVersion: number;
   iat?: number;
@@ -22,6 +23,7 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,
+      algorithms: ['HS256'],
       secretOrKey: configService.getOrThrow<string>('JWT_ACCESS_SECRET'),
     });
   }
@@ -30,6 +32,18 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
     if (payload.type && payload.type !== 'access') {
       throw new UnauthorizedException('Invalid token type');
     }
+    if (typeof payload.sub !== 'string' || !payload.sub) {
+      throw new UnauthorizedException('Invalid token subject');
+    }
+    if (
+      payload.sid !== undefined &&
+      (typeof payload.sid !== 'string' ||
+        !payload.sid ||
+        !Number.isFinite(payload.exp) ||
+        (payload.exp ?? 0) <= Date.now() / 1000)
+    ) {
+      throw new UnauthorizedException('Invalid or expired session token');
+    }
 
     const user = await this.prisma.user.findUnique({
       where: { id: payload.sub },
@@ -37,7 +51,15 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
         id: true,
         name: true,
         email: true,
-        createdAt: true,
+        sessions: {
+          where: {
+            id: payload.sid ?? '',
+            revokedAt: null,
+            expiresAt: { gt: new Date() },
+          },
+          select: { id: true },
+          take: 1,
+        },
         tokenVersion: true,
         isActive: true,
       },
@@ -56,9 +78,13 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
         'Access token has been invalidated. Please log in again.',
       );
     }
+    if (payload.sid && !user.sessions.length) {
+      throw new UnauthorizedException('Session is inactive');
+    }
 
     return {
       id: user.id,
+      sessionId: payload.sid,
       email: user.email,
       name: user.name,
       roles: [],

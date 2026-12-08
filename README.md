@@ -60,6 +60,8 @@ worksphere/
 
 ### Multi-Database Design
 
+See the [real-time chat architecture](docs/realtime-chat-architecture.md) for conversation permissions, message storage, live delivery, and setup.
+
 WorkSphere leverages specialized data stores tailored to each domain requirement:
 - **PostgreSQL 17 (Prisma ORM)**: Structured transactional data (Users, Workspaces, Teams, Projects, Tasks, Comments).
 - **MongoDB 8 (Mongoose)**: Document-heavy and flexible schemas (Chat Messages, Notifications, Activity/Audit Logs).

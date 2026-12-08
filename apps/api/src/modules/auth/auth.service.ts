@@ -234,6 +234,7 @@ export class AuthService {
     const accessToken = await this.tokenService.generateAccessToken(
       user.id,
       user.tokenVersion,
+      sessionId,
     );
 
     return {
@@ -325,6 +326,7 @@ export class AuthService {
         const accessToken = await this.tokenService.generateAccessToken(
           session.userId,
           session.user.tokenVersion,
+          session.id,
         );
         return {
           accessToken,
@@ -370,6 +372,7 @@ export class AuthService {
     const accessToken = await this.tokenService.generateAccessToken(
       session.userId,
       session.user.tokenVersion,
+      session.id,
     );
 
     return {

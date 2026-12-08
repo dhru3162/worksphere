@@ -5,4 +5,5 @@ node_modules
 
 /src/generated
 /prisma/migrations/*
+!/prisma/migrations/20261207170000_add_chat_conversations/
 *.tsbuildinfo

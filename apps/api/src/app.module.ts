@@ -7,6 +7,7 @@ import {
 import { ConfigModule } from '@nestjs/config';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { ChatModule } from './modules/chat/chat.module.js';
 import { PrismaModule } from './database/prisma/prisma.module.js';
 import { MongoDBModule } from './database/mongodb/mongodb.module.js';
 import { RedisModule } from './database/redis/redis.module.js';
@@ -41,6 +42,7 @@ import { WorkspaceInvitationsModule } from './modules/workspace-invitations/work
     WorkspacesModule,
     WorkspaceMembersModule,
     WorkspaceInvitationsModule,
+    ChatModule,
   ],
   controllers: [AppController],
   providers: [

@@ -36,7 +36,18 @@ services:
     volumes:
       - redis_data:/data
 
+  clamav:
+    image: clamav/clamav:stable
+    profiles: ["chat-attachments"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3310:3310"
+    volumes:
+      - clamav_data:/var/lib/clamav
+      - ./clamd.conf:/etc/clamav/clamd.conf:ro
+
 volumes:
   postgres_data:
   mongodb_data:
   redis_data:
+  clamav_data:

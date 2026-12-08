@@ -1,0 +1,47 @@
+button.trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.875rem;
+  text-align: start;
+  transition: border-color 140ms var(--ease);
+
+  &:enabled:hover,
+  &[aria-expanded="true"] {
+    border-color: var(--line2);
+  }
+}
+
+.chevron {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  color: var(--text2);
+  transition: transform 140ms var(--ease);
+
+  .trigger[aria-expanded="true"] & {
+    transform: rotate(180deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+button.choice {
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0.5rem 0.75rem;
+
+  &[aria-checked="true"] {
+    background: var(--raised);
+    color: var(--text);
+  }
+}

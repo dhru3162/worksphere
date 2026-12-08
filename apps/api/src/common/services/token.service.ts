@@ -12,8 +12,10 @@ export interface RefreshTokenPayload {
 
 export interface AccessTokenPayload {
   sub: string;
+  sid: string;
   tokenVersion: number;
   type: 'access';
+  exp: number;
 }
 @Injectable()
 export class TokenService {
@@ -25,10 +27,12 @@ export class TokenService {
   async generateAccessToken(
     userId: string,
     tokenVersion: number,
+    sessionId: string,
   ): Promise<string> {
     return this.jwtService.signAsync({
       sub: userId,
       tokenVersion,
+      sid: sessionId,
       type: 'access',
     });
   }
@@ -51,6 +55,12 @@ export class TokenService {
         expiresIn: expiresIn as any,
       },
     );
+  }
+
+  verifyAccessToken(token: string): Promise<AccessTokenPayload> {
+    return this.jwtService.verifyAsync<AccessTokenPayload>(token, {
+      algorithms: ['HS256'],
+    });
   }
 
   async verifyRefreshToken(token: string): Promise<RefreshTokenPayload> {

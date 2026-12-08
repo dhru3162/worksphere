@@ -3,6 +3,7 @@ import {
   ExecutionContext,
   Injectable,
   NestInterceptor,
+  StreamableFile,
 } from '@nestjs/common';
 
 import { Reflector } from '@nestjs/core';
@@ -15,7 +16,7 @@ import { RequestContextService } from '../services/request-context.service.js';
 @Injectable()
 export class ResponseInterceptor<T> implements NestInterceptor<
   T,
-  ApiResponse<T>
+  ApiResponse<T> | StreamableFile
 > {
   constructor(
     private readonly reflector: Reflector,
@@ -25,7 +26,7 @@ export class ResponseInterceptor<T> implements NestInterceptor<
   intercept(
     context: ExecutionContext,
     next: CallHandler<T>,
-  ): Observable<ApiResponse<T>> {
+  ): Observable<ApiResponse<T> | StreamableFile> {
     const request = context.switchToHttp().getRequest<Request>();
 
     const message =
@@ -35,14 +36,18 @@ export class ResponseInterceptor<T> implements NestInterceptor<
       ]) ?? 'Request successful';
 
     return next.handle().pipe(
-      map((data: T) => ({
-        success: true,
-        message,
-        data,
-        timestamp: new Date().toISOString(),
-        path: request.url,
-        requestId: this.requestContextService.getRequestId() ?? '',
-      })),
+      map((data: T) =>
+        data instanceof StreamableFile
+          ? data
+          : {
+              success: true,
+              message,
+              data,
+              timestamp: new Date().toISOString(),
+              path: request.url,
+              requestId: this.requestContextService.getRequestId() ?? '',
+            },
+      ),
     );
   }
 }

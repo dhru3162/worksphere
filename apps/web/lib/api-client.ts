@@ -87,6 +87,7 @@ export class ApiError extends Error {
 interface RequestOptions extends RequestInit {
   skipAuth?: boolean;
   skipDedup?: boolean;
+  reportConnectivity?: boolean;
 }
 
 export async function apiClient<T>(
@@ -138,7 +139,7 @@ export async function apiClient<T>(
         response = await fetch(url, { ...config, headers });
       }
 
-      if (response.ok) {
+      if (response.ok && options.reportConnectivity !== false) {
         markServerOnline();
       }
 
@@ -166,13 +167,14 @@ export async function apiClient<T>(
       const envelope = json as ApiResponse<T>;
       return envelope.data;
     } catch (error) {
+      if (options.signal?.aborted) throw error;
       if (error instanceof ApiError) {
-        if (error.statusCode === 0 || error.statusCode >= 502) {
+        if (options.reportConnectivity !== false && (error.statusCode === 0 || error.statusCode >= 502)) {
           markServerOffline();
         }
         throw error;
       }
-      markServerOffline();
+      if (options.reportConnectivity !== false) markServerOffline();
       throw new ApiError(
         error instanceof Error ? error.message : 'Server cannot be reached',
         0,
@@ -226,7 +228,7 @@ export async function apiClientBlob(
       response = await fetch(url, { ...config, headers });
     }
 
-    if (response.ok) {
+    if (response.ok && options.reportConnectivity !== false) {
       markServerOnline();
     }
 
@@ -249,12 +251,12 @@ export async function apiClientBlob(
     return await response.blob();
   } catch (error) {
     if (error instanceof ApiError) {
-      if (error.statusCode === 0 || error.statusCode >= 502) {
+      if (options.reportConnectivity !== false && (error.statusCode === 0 || error.statusCode >= 502)) {
         markServerOffline();
       }
       throw error;
     }
-    markServerOffline();
+    if (options.reportConnectivity !== false) markServerOffline();
     throw new ApiError(
       error instanceof Error ? error.message : 'Server cannot be reached',
       0,

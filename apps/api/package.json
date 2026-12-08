@@ -32,9 +32,12 @@
     "@nestjs/mongoose": "^12.0.1",
     "@nestjs/passport": "^12.0.2",
     "@nestjs/platform-express": "^12.0.1",
+    "@nestjs/platform-socket.io": "12.0.1",
     "@nestjs/swagger": "^12.1.2",
+    "@nestjs/websockets": "12.0.1",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
+    "@repo/types": "workspace:*",
     "argon2": "^0.45.2",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
@@ -49,7 +52,9 @@
     "passport-jwt": "^4.0.1",
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
-    "rxjs": "^7.8.1"
+    "rxjs": "^7.8.1",
+    "sharp": "0.35.5",
+    "socket.io": "^4.8.4"
   },
   "devDependencies": {
     "@nestjs/cli": "^12.0.0",

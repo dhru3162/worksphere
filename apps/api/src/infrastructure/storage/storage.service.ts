@@ -7,6 +7,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import {
   DeleteObjectCommand,
+  GetBucketAclCommand,
   GetObjectCommand,
   PutObjectCommand,
   S3Client,
@@ -45,6 +46,21 @@ export class StorageService {
     return this.bucketName;
   }
 
+  async isPrivateBucket(bucket: string): Promise<boolean> {
+    const { Owner, Grants } = await this.s3Client.send(
+      new GetBucketAclCommand({ Bucket: bucket }),
+    );
+    return (
+      !!Owner?.ID &&
+      !!Grants?.length &&
+      Grants.every(
+        (grant) =>
+          grant.Grantee?.Type === 'CanonicalUser' &&
+          grant.Grantee.ID === Owner.ID,
+      )
+    );
+  }
+
   getPermanentUrl(key: string): string {
     const cleanEndpoint = this.endpoint.replace(/\/$/, '');
     return `${cleanEndpoint}/${this.bucketName}/${key}`;
@@ -54,15 +70,26 @@ export class StorageService {
     key: string,
     file: Buffer,
     contentType: string,
+    bucket = this.bucketName,
+  ): Promise<string> {
+    return this.uploadStream(key, file, file.length, contentType, bucket);
+  }
+
+  async uploadStream(
+    key: string,
+    file: Buffer | Readable,
+    size: number,
+    contentType: string,
+    bucket = this.bucketName,
   ): Promise<string> {
     try {
       await this.s3Client.send(
         new PutObjectCommand({
-          Bucket: this.bucketName,
+          Bucket: bucket,
           Key: key,
           Body: file,
           ContentType: contentType,
-          ContentLength: file.length,
+          ContentLength: size,
         }),
       );
 
@@ -79,11 +106,11 @@ export class StorageService {
     }
   }
 
-  async deleteFile(key: string): Promise<void> {
+  async deleteFile(key: string, bucket = this.bucketName): Promise<void> {
     try {
       await this.s3Client.send(
         new DeleteObjectCommand({
-          Bucket: this.bucketName,
+          Bucket: bucket,
           Key: key,
         }),
       );
@@ -121,16 +148,22 @@ export class StorageService {
     }
   }
 
-  async getFile(key: string): Promise<{
+  async getFile(
+    key: string,
+    bucket = this.bucketName,
+    range?: string,
+  ): Promise<{
     body: Readable;
     contentType: string;
     contentLength?: number;
+    contentRange?: string;
   }> {
     try {
       const response = await this.s3Client.send(
         new GetObjectCommand({
-          Bucket: this.bucketName,
+          Bucket: bucket,
           Key: key,
+          Range: range,
         }),
       );
 
@@ -148,6 +181,7 @@ export class StorageService {
         body: response.Body,
         contentType: response.ContentType ?? 'application/octet-stream',
         contentLength: response.ContentLength,
+        contentRange: response.ContentRange,
       };
     } catch (error) {
       if (
